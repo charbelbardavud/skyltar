@@ -200,6 +200,8 @@ button.filebtn { font: inherit; font-weight: 600; font-size: .88rem; color: var(
 .preview-col { display: grid; gap: 12px; min-width: 0; }
 .paper { background: var(--surface-2); border-radius: var(--r); padding: 16px; display: grid; place-items: center; border: 1px solid var(--line); }
 .paper img { width: 100%; max-width: 420px; aspect-ratio: 210 / 297; background: #fff; box-shadow: 0 10px 28px var(--paper-shadow), 0 1px 3px var(--paper-shadow); border-radius: 2px; }
+.paper img.liggande { aspect-ratio: 297 / 210; }
+.paper #preview2 { margin-top: 12px; }
 .paper .cap { font-size: .78rem; color: var(--muted); margin-top: 8px; text-align: center; }
 .status { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: .92rem; }
 .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; }
@@ -225,13 +227,19 @@ button.filebtn { font: inherit; font-weight: 600; font-size: .88rem; color: var(
 .mbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--line);
   padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 12px; box-shadow: 0 -6px 18px var(--paper-shadow); }
 .mbar img { width: 46px; height: 65px; background: #fff; border-radius: 2px; box-shadow: 0 2px 6px var(--paper-shadow); flex: none; cursor: zoom-in; }
+.mbar img.liggande { width: 65px; height: 46px; }
 .mbar .mtext { flex: 1; min-width: 0; font-size: .82rem; line-height: 1.3; }
 .mbar .mtext b { display: block; font-size: .9rem; }
 .mbar .btn { padding: 12px 16px; font-size: .95rem; }
 .overlay { position: fixed; inset: 0; z-index: 30; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(4px);
   display: grid; place-items: center; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
-.overlay img { max-width: 100%; max-height: calc(100% - 64px); aspect-ratio: 210/297; background: #fff; box-shadow: 0 10px 30px var(--paper-shadow); }
-.overlay .btn { margin-top: 12px; }
+/* Förstoringen: skylten så stor som skärmen tillåter (bredd ur skärmhöjden, eftersom SVG-bilden saknar egen storlek).
+   Två bilder (stående + liggande) får samma bredd: tillsammans 297/210 + 210/297 ≈ 2,12 bredder höga. */
+.overlay .ovl { width: 100%; max-height: 100%; display: grid; place-items: center; gap: 10px; }
+.overlay img { width: min(100%, calc((100vh - 120px) * 0.7071)); width: min(100%, calc((100dvh - 120px) * 0.7071)); height: auto; aspect-ratio: 210/297; background: #fff; box-shadow: 0 10px 30px var(--paper-shadow); }
+.overlay img.liggande { width: min(100%, calc((100vh - 120px) * 1.4142)); width: min(100%, calc((100dvh - 120px) * 1.4142)); aspect-ratio: 297/210; }
+.overlay.tva img, .overlay.tva img.liggande { width: min(100%, calc((100vh - 140px) * 0.4714)); width: min(100%, calc((100dvh - 140px) * 0.4714)); }
+.overlay .btn { margin-top: 2px; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 40; background: var(--ink); color: var(--bg);
   padding: 11px 16px; border-radius: 12px; font-size: .9rem; font-weight: 600; max-width: min(92vw, 520px); box-shadow: 0 8px 22px var(--paper-shadow); }
 @media (min-width: 900px) { .toast { bottom: 28px; } }
@@ -448,11 +456,13 @@ button.filebtn { font: inherit; font-weight: 600; font-size: .88rem; color: var(
             <div class="step-h"><span class="n">5</span><h2 id="s5">Format</h2><p>välj ett eller flera</p></div>
             <div class="seg" role="group" aria-label="Format">
               <label><input type="checkbox" name="format" value="A3"><span>A3 – 1 stor skylt</span></label>
+              <label><input type="checkbox" name="format" value="A3L"><span>A3 liggande</span></label>
               <label><input type="checkbox" name="format" value="A4"><span>A4 – 1 skylt</span></label>
+              <label><input type="checkbox" name="format" value="A4L"><span>A4 liggande</span></label>
               <label><input type="checkbox" name="format" value="A5"><span>A5 – 2 per ark</span></label>
               <label><input type="checkbox" name="format" value="A6"><span>A6 – 4 hyllpratare</span></label>
             </div>
-            <p class="hint">A4, A5 och A6 skrivs ut på vanligt A4-papper. A3 kräver en skrivare som klarar A3 (eller ett tryckeri).</p>
+            <p class="hint">A4 (även liggande), A5 och A6 skrivs ut på vanligt A4-papper. A3 (även liggande) kräver en skrivare som klarar A3 (eller ett tryckeri).</p>
             <p class="field-msg" data-for="format"></p>
           </section>
         </div>
@@ -462,6 +472,7 @@ button.filebtn { font: inherit; font-weight: 600; font-size: .88rem; color: var(
     <aside class="preview-col" aria-label="Förhandsvisning">
       <div class="paper">
         <img id="preview" alt="Förhandsvisning av skylten">
+        <img id="preview2" class="liggande" alt="Förhandsvisning av den liggande skylten" hidden>
         <div class="cap" id="cap"></div>
       </div>
       <div class="status" id="status"></div>
@@ -483,8 +494,9 @@ button.filebtn { font: inherit; font-weight: 600; font-size: .88rem; color: var(
     <button class="btn primary" id="mdl" type="button">Ladda ner PDF</button>
   </div>
   <div class="overlay" id="overlay" hidden>
-    <div style="display:grid;place-items:center;max-height:100%;">
+    <div class="ovl">
       <img id="obig" alt="Skylten i större format">
+      <img id="obig2" class="liggande" alt="Den liggande skylten i större format" hidden>
       <button class="btn secondary" id="oclose" type="button">Stäng</button>
     </div>
   </div>
@@ -575,7 +587,9 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
 
   const FORMATS = {
     A3: { namn: 'A3', beskr: '1 stor skylt (kräver A3-skrivare)' },
+    A3L: { namn: 'A3 liggande', beskr: '1 stor liggande skylt (kräver A3-skrivare)', liggande: true },
     A4: { namn: 'A4', beskr: '1 skylt per A4' },
+    A4L: { namn: 'A4 liggande', beskr: '1 liggande skylt per A4', liggande: true },
     A5: { namn: 'A5', beskr: '2 skyltar per A4' },
     A6: { namn: 'A6', beskr: '4 hyllpratare per A4' }
   };
@@ -1298,8 +1312,9 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
   }
   // Bästa radbrytning (en eller två rader, bara mellan ord) = den som ger störst text. Radavståndet ökar om ett Å, Ä eller Ö
   // på andra raden (eller ett Q eller komma på första) annars skulle nå den andra raden; blocket rymmer sista radens komma/Q.
-  function rubrikPlacering(T, text) {
-    const Y = RUBRIK_YTA[T.id] || RUBRIK_YTA.battre;
+  function rubrikPlacering(T, text, ytor) {
+    const Ytor = ytor || RUBRIK_YTA;
+    const Y = Ytor[T.id] || Ytor.battre;
     const ord = String(text).split(' ').filter(Boolean);
     const alt = [[ord.join(' ')]];
     for (let i = 1; i < ord.length; i++) alt.push([ord.slice(0, i).join(' '), ord.slice(i).join(' ')]);
@@ -1345,8 +1360,8 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
   // Villkorat pris: villkoret i en mörk etikett med vit fet text direkt under priset – samma utseende i alla skylttyper
   // och läsbart mot stjärnan, bakgrunden och bilden. Bredden följer priset (lite bredare på A5/A6, där foten också
   // förstoras) men håller sig minst 10 mm från skyltens högerkant.
-  function villkorEtikett(rader, cx, maxW, b) {
-    const bredd = Math.min(maxW * Math.min(b, 1.12), 2 * (200 - cx));
+  function villkorEtikett(rader, cx, maxW, b, hogerKant) {
+    const bredd = Math.min(maxW * Math.min(b, 1.12), 2 * ((hogerKant || 200) - cx));
     const w1 = Math.max(...rader.map(r => measure(r, 'm', 1)));
     const size = Math.min(9 * b, bredd / (w1 + 1.2));
     // höjd: första radens överstaplar (0,72 × storleken) till sista radens baslinje – den raden (”för minst 200 kr”) saknar nedstaplar
@@ -1354,10 +1369,11 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     return { rader, size, padX, padY, lh, w: w1 * size + 2 * padX, h: 2 * padY + size * 0.74 + (rader.length - 1) * lh };
   }
 
-  function priceBlock(items, a, bc, bs, hasImg, b) {
+  // g (liggande skylt): { maxW, maxSize, hogerKant } ersätter den stående skyltens mått
+  function priceBlock(items, a, bc, bs, hasImg, b, g) {
     const T = a.T, d = a.d;
-    const maxW = hasImg ? 100 : 112;
-    const maxSize = hasImg ? 62 : 68;
+    const maxW = g ? g.maxW : (hasImg ? 100 : 112);
+    const maxSize = g ? g.maxSize : (hasImg ? 62 : 68);
     const main = d.bigText, suffix = d.suffix;
     const suffixSize = s => s * 0.3;
     const totalW = s => measure(main, 'p', s) + (suffix ? 1.2 + measure(suffix, 'p', suffixSize(s)) : 0);
@@ -1370,7 +1386,7 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     if (pre && preW > maxW) s = s * maxW / preW;
     const capH = s * 0.69, preCap = pre ? s * 0.66 * 0.74 : 0, gap = pre ? s * 0.12 : 0;
     // villkoret under priset (och under ”+ pant”); hela blocket centreras i stjärnan
-    const V = d.villkorRader ? villkorEtikett(d.villkorRader, bc[0], maxW, b || 1) : null;
+    const V = d.villkorRader ? villkorEtikett(d.villkorRader, bc[0], maxW, b || 1, g && g.hogerKant) : null;
     const vTop = V ? (d.pant ? Math.max(5.2, s * 0.115) * 1.75 + 2 : Math.max(3, s * 0.075)) : 0;
     const vH = V ? vTop + V.h : 0;
     const blockH = capH + gap + preCap + vH;
@@ -1410,10 +1426,11 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     }
   }
 
-  function bubble(items, T, text) {
-    const top = T.bubbla === 'top';
+  // pos (liggande skylt): { cx, cy, top } ersätter den stående skyltens plats och stil
+  function bubble(items, T, text, pos) {
+    const top = pos ? pos.top : T.bubbla === 'top';
     const lines = text.split('\n').length > 1 ? text.split('\n') : wrapFit(text, 'm', 34, 6, 3.5, 2).lines;
-    const cx = top ? 42.2 : 172, cy = top ? 133.5 : 255.5, deg = top ? -15 : -12;
+    const cx = pos ? pos.cx : (top ? 42.2 : 172), cy = pos ? pos.cy : (top ? 133.5 : 255.5), deg = top ? -15 : -12;
     const w = 44, h = 19;
     let size = 6;
     for (const ln of lines) size = Math.min(size, fitSize(ln, 'm', w - 7, 6, 3.2));
@@ -1426,19 +1443,21 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     }
   }
 
-  function footer(items, a, b) {
+  // g (liggande skylt): { cx, yc, maxW } ersätter den stående skyltens mitt, höjd och största bredd
+  function footer(items, a, b, g) {
     const T = a.T, d = a.d;
-    const yc = 268, h = 11 * b;
+    const cx = g ? g.cx : 105, maxW = g ? g.maxW : 194;
+    const yc = g ? g.yc : 268, h = 11 * b;
     let fs = 5.3 * b, pad = 4.4 * b;
     const left = T.footer === 'two' ? d.ordText : null;
     const right = d.jmfText;
     // krymp om pillret blir bredare än skylten
     const need = (left ? measure(left, 'm', fs) + pad * 1.8 : 0) + (right ? measure(right, 'm', fs) + pad * 2.4 : 0);
-    if (need > 194) { const f = 194 / need; fs *= f; pad *= f; }
+    if (need > maxW) { const f = maxW / need; fs *= f; pad *= f; }
     if (left && right) {
       const wl = measure(left, 'm', fs), wr = measure(right, 'm', fs);
       const segL = pad + wl + pad * 0.8, segR = wr + pad * 2;
-      const total = segL + segR, x = 105 - total / 2;
+      const total = segL + segR, x = cx - total / 2;
       items.push({ t: 'path', cmds: roundRectCmds(x, yc - h / 2, total, h, h / 2), fill: PAL.ink });
       items.push({ t: 'path', cmds: roundRectCmds(x + 0.55 * b, yc - h / 2 + 0.55 * b, segL + h * 0.5 - 0.55 * b, h - 1.1 * b, (h - 1.1 * b) / 2), fill: PAL.white });
       items.push({ t: 'path', cmds: roundRectCmds(x + segL, yc - h / 2, segR, h, h / 2), fill: PAL.ink });
@@ -1446,16 +1465,163 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
       items.push({ t: 'path', cmds: textCmds(right, 'm', fs, x + segL + segR / 2, yc + fs * 0.36, { align: 'center' }), fill: PAL.white });
     } else if (right) {
       const wr = measure(right, 'm', fs), w = wr + pad * 2.4;
-      items.push({ t: 'path', cmds: roundRectCmds(105 - w / 2, yc - h / 2, w, h, h / 2), fill: PAL.ink });
-      items.push({ t: 'path', cmds: textCmds(right, 'm', fs, 105, yc + fs * 0.36, { align: 'center' }), fill: PAL.white });
+      items.push({ t: 'path', cmds: roundRectCmds(cx - w / 2, yc - h / 2, w, h, h / 2), fill: PAL.ink });
+      items.push({ t: 'path', cmds: textCmds(right, 'm', fs, cx, yc + fs * 0.36, { align: 'center' }), fill: PAL.white });
     }
     if (d.lagstaText) {
-      const s = Math.min(4.4 * b, fitSize(d.lagstaText, 'r', 194, 4.4 * b));
-      items.push({ t: 'path', cmds: textCmds(d.lagstaText, 'r', s, 105, yc + h / 2 + 2.2 * b + s * 0.72, { align: 'center' }), fill: PAL.black });
+      const s = Math.min(4.4 * b, fitSize(d.lagstaText, 'r', maxW, 4.4 * b));
+      items.push({ t: 'path', cmds: textCmds(d.lagstaText, 'r', s, cx, yc + h / 2 + 2.2 * b + s * 0.72, { align: 'center' }), fill: PAL.black });
     }
     if (d.extraText) {
-      const s = Math.min(4.6 * b, fitSize(d.extraText, 'm', 194, 4.6 * b));
-      items.push({ t: 'path', cmds: textCmds(d.extraText, 'm', s, 105, yc - h / 2 - 2.6 * b, { align: 'center' }), fill: PAL.black });
+      const s = Math.min(4.6 * b, fitSize(d.extraText, 'm', maxW, 4.6 * b));
+      items.push({ t: 'path', cmds: textCmds(d.extraText, 'm', s, cx, yc - h / 2 - 2.6 * b, { align: 'center' }), fill: PAL.black });
+    }
+  }
+
+  /* ------------------------------------------------------------------
+   * Liggande skylt: A4 liggande (297 × 210 mm); A3 liggande är samma skylt förstorad 420/297 (≈ 141 %)
+   * Rubriken överst i en bred platta med loggan på kanten, produktbilden till vänster, namn och pris till höger,
+   * ordinarie pris, jämförpris och lägsta pris under bilden. Samma färger, typsnitt och former som den stående skylten.
+   * ------------------------------------------------------------------ */
+  const LIGG = {
+    w: 297, h: 210,
+    L0: [0, 50], R0: [297, 42], V: [112, 74],          // plattans underkant: vänster kant, höger kant, spetsen
+    logo: [262, 50], logoD: 40.1,
+    rubrikX0: 33, rubrikX1: 214,                        // rubrikens bredd (gnistorna får plats utanför, loggan till höger)
+    bild: [10, 72, 132, 98], bildUnderBubbla: [10, 97, 132, 73],   // med pratbubbla blir bilden lägre (som på den stående)
+    namn: { cx: 221, top: 77, w: 128, maxBottom: 106 },
+    pris: { c: [221, 149], s: 0.84, maxW: 108, maxSize: 54 },
+    utanBild: { namn: { cx: 76, top: 74, bottom: 170, w: 126 }, pris: { c: [221, 128], s: 0.95, maxW: 122, maxSize: 62 } },
+    fot: { cx: 76, yc: 186, maxW: 132 },
+    bubbla: { cx: 36, cy: 80, top: true },               // alla typer: uppe till vänster, bilden flyttas ned
+    stralar: [190, 142]
+  };
+  // Egen text högst upp: ytan i den liggande skylten (samma upplägg som RUBRIK_YTA)
+  const RUBRIK_YTA_LIGG = {
+    battre: { cx: 123.5, cy: 31, b: 181, h: 36, max1: 30, max2: 21 },
+    superklipp: { cx: 123.5, cy: 31, b: 181, h: 36, max1: 30, max2: 21 },
+    stormarknad: { cx: 123.5, cy: 31, b: 181, h: 36, max1: 30, max2: 21 },
+    nyhet: { cx: 123.5, cy: 31, b: 181, h: 36, max1: 30, max2: 21 }
+  };
+  // Plattan: samma uppbyggnad som headerCmds (mörk bas, ljusare överdel med rundad spets och avskuren vänsterhörna),
+  // men bredare och flackare.
+  function headerCmdsLigg() {
+    const { L0, R0, V, w } = LIGG;
+    const unit = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); return [dx / l, dy / l]; };
+    const ul = unit(V, L0), ur = unit(V, R0), dd = 4.2;
+    const P1 = [V[0] + ul[0] * dd, V[1] + ul[1] * dd], P2 = [V[0] + ur[0] * dd, V[1] + ur[1] * dd];
+    const base = [['M', 0, 0], ['L', w, 0], ['L', R0[0], R0[1]], ['L', P2[0], P2[1]], ['Q', V[0], V[1], P1[0], P1[1]], ['L', L0[0], L0[1]], ['Z']];
+    const onL = x => [x, L0[1] + (V[1] - L0[1]) * (x / V[0])];
+    const onR = x => [x, V[1] + (R0[1] - V[1]) * ((x - V[0]) / (R0[0] - V[0]))];
+    const A = onL(V[0] - 17.6), B = onR(V[0] + 43.1);
+    const top = [['M', 0, 22.6], ['Q', 24.2, 7.2, 49, 0], ['L', w, 0], ['L', R0[0], R0[1]], ['L', B[0], B[1]], ['Q', V[0] - 3.5, V[1] - 5.2, A[0], A[1]], ['L', L0[0], L0[1]], ['Z']];
+    return { base, top };
+  }
+  // Gnistorna (två par från mallen) på var sin sida om rubrikens bredaste rad, i samma avstånd som på den stående skylten
+  function gnistorLigg(items, T, x0, x1, topp) {
+    if (!T.sparks) return;
+    const [h1, h2, v1, v2] = ASSETS.sparks;
+    const ty = Math.max(topp, 21.7);                     // det högra paret sticker upp 18,7 mm över versalerna
+    const lagg = (tris, dx, dy) => { for (const tri of tris) items.push({ t: 'path', cmds: polyCmds(tri.map(([x, y]) => [x + dx, y + dy])), fill: T.sparks }); };
+    lagg([v1, v2], x0 - 8.1 - 33.31, ty - 31.7);
+    lagg([h1, h2], x1 + 9.6 - 159.19, ty - 31.7);
+  }
+  function headlineLigg(items, T, d) {
+    const shadow = T.headShadow;
+    const rader = [];                                     // { txt, size, cx, y }
+    const cx = (LIGG.rubrikX0 + LIGG.rubrikX1) / 2, bredd = LIGG.rubrikX1 - LIGG.rubrikX0;
+    if (d && d.rubrikEgen && d.rubrikText) {
+      const R = rubrikPlacering(T, d.rubrikText, RUBRIK_YTA_LIGG);
+      R.rader.forEach((r, i) => rader.push({ txt: r, size: R.size, cx: R.cx, y: R.baslinjer[i] }));
+    } else if (T.id === 'stormarknad') {
+      const s1 = fitSize(T.rubrik[0], 'h', 160, 14), s2 = fitSize(T.rubrik[1], 'h', 160, 30);
+      // med vit skugga lyfts den lilla raden 1,5 mm (som på den stående skylten), fri från prickarna i Ä
+      rader.push({ txt: T.rubrik[0], size: s1, cx, y: 19.5 }, { txt: T.rubrik[1], size: s2, cx, y: 21 + s2 * 0.92 });
+    } else if (T.id === 'nyhet') {
+      const s = fitSize(T.rubrik[0], 'h', bredd, 44);
+      rader.push({ txt: T.rubrik[0], size: s, cx, y: 48 });
+    } else {
+      const txt = T.rubrik.join(' ');
+      const s = fitSize(txt, 'h', bredd, 30);
+      rader.push({ txt, size: s, cx, y: 42 });
+    }
+    for (const r of rader) {
+      if (shadow) items.push({ t: 'path', cmds: textCmds(r.txt, 'h', r.size, r.cx + r.size * 0.045, r.y + r.size * 0.034, { align: 'center' }), fill: shadow });
+      items.push({ t: 'path', cmds: textCmds(r.txt, 'h', r.size, r.cx, r.y, { align: 'center' }), fill: T.headText });
+    }
+    // gnistorna ritas vid den bredaste raden
+    let bred = rader[0], bw = 0;
+    for (const r of rader) { const w = measure(r.txt, 'h', r.size); if (w > bw) { bw = w; bred = r; } }
+    return { x0: bred.cx - bw / 2, x1: bred.cx + bw / 2, topp: bred.y - bred.size * RUBRIK_CAP };
+  }
+  function layoutLiggande(a, o) {
+    o = o || {};
+    const T = a.T, d = a.d, b = o.boost || 1;
+    const items = [];
+    const delar = {};                                     // vilka ritobjekt som hör till vilken del (för testerna)
+    const del = (namn, fn) => { const i0 = items.length; fn(); delar[namn] = [i0, items.length]; };
+    const P = (cmds, fill) => items.push({ t: 'path', cmds, fill });
+
+    // Bakgrund + strålar
+    del('bakgrund', () => { P(rectCmds(0, 0, LIGG.w, LIGG.h), T.bg); P(raysCmds(LIGG.stralar[0], LIGG.stralar[1]), T.ray); });
+
+    // Platta, rubrik och gnistor, logga
+    const H = headerCmdsLigg();
+    del('platta', () => { P(H.base, T.headDark); P(H.top, T.head); });
+    let bredast = null;
+    del('rubrik', () => { bredast = headlineLigg(items, T, d); });
+    del('gnistor', () => gnistorLigg(items, T, bredast.x0, bredast.x1, bredast.topp));
+    del('logga', () => items.push(...logoItems(LIGG.logo[0], LIGG.logo[1], LIGG.logoD)));
+
+    const bilder = bildLista(o);
+    const hasImg = bilder.length > 0;
+    const medBubbla = !!(d.bubbla !== 'ingen' && d.bubbelText);
+    const toppBubbla = medBubbla;                         // på den liggande skylten står bubblan alltid uppe till vänster
+
+    // Produktnamn + undertext: till höger ovanför priset (med bild), annars till vänster i bildens ställe
+    del('namn', () => {
+      if (!d.produkt) return;
+      if (hasImg) {
+        const N = LIGG.namn;
+        let nf = wrapFit(d.produkt, 'p', N.w, 13, 6.5, 2);
+        const sf = d.undertext ? wrapFit(d.undertext, 'r', N.w - 8, 4.8, 3.4, 2) : null;
+        const blockH = () => nf.lines.length * nf.size * 0.98 + (sf ? 1.6 + sf.lines.length * sf.size * 1.22 : 0);
+        for (let i = 0; i < 20 && N.top + blockH() > N.maxBottom; i++) nf = wrapFit(d.produkt, 'p', N.w, nf.size * 0.94, 5, 2);
+        namnBlock(items, nf, sf, N.cx, N.top);
+      } else {
+        const N = LIGG.utanBild.namn;
+        let nf = wrapFit(d.produkt, 'p', N.w, 20, 7, 3);
+        const sf = d.undertext ? wrapFit(d.undertext, 'r', N.w, 6, 3.6, 3) : null;
+        const blockH = () => nf.lines.length * nf.size * 0.98 + (sf ? 2.4 + sf.lines.length * sf.size * 1.22 : 0);
+        const ledigt = N.bottom - N.top - (toppBubbla ? 28 : 0);
+        for (let i = 0; i < 20 && blockH() > ledigt; i++) nf = wrapFit(d.produkt, 'p', N.w, nf.size * 0.94, 6, 3);
+        const top = N.top + (toppBubbla ? 28 : 0) + (ledigt - blockH()) / 2;
+        namnBlock(items, nf, sf, N.cx, top, 2.4);
+      }
+    });
+
+    // Produktbild – en bild eller en grupp med upp till tre sorter
+    del('bild', () => { if (hasImg) items.push(...bildGrupp(bilder, toppBubbla ? LIGG.bildUnderBubbla : LIGG.bild)); });
+
+    // Stjärna + pris
+    const Pr = hasImg ? LIGG.pris : LIGG.utanBild.pris;
+    del('stjarna', () => P(burstCmds(Pr.c[0], Pr.c[1], Pr.s), T.burst));
+    del('pris', () => { if (d.bigText) priceBlock(items, a, Pr.c, Pr.s, hasImg, b, { maxW: Pr.maxW, maxSize: Pr.maxSize, hogerKant: LIGG.w - 10 }); });
+
+    // Pratbubbla
+    del('bubbla', () => { if (medBubbla) bubble(items, T, d.bubbelText, LIGG.bubbla); });
+
+    // Fot under bilden
+    del('fot', () => footer(items, a, b, LIGG.fot));
+
+    return { w: LIGG.w, h: LIGG.h, items, delar };
+  }
+  function namnBlock(items, nf, sf, cx, top, mellan) {
+    let y = top + nf.size * 0.74;
+    for (const ln of nf.lines) { items.push({ t: 'path', cmds: textCmds(ln, 'p', nf.size, cx, y, { align: 'center' }), fill: PAL.black }); y += nf.size * 0.98; }
+    if (sf) {
+      y += (mellan || 1.6) - nf.size * 0.98 + nf.size * 0.26 + sf.size * 0.95;
+      for (const ln of sf.lines) { items.push({ t: 'path', cmds: textCmds(ln, 'r', sf.size, cx, y, { align: 'center' }), fill: PAL.ink }); y += sf.size * 1.22; }
     }
   }
 
@@ -1470,6 +1636,13 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
         // A3 har samma proportioner som A4: samma skylt, förstorad 297/210 (≈ 141 %)
         const sc = 297 / 210, s = layoutSign(a, { bild: st.bild, bilder: st.bilder, boost: 1 });
         out.push({ w: 297, h: 420, format: 'A3', items: [{ t: 'group', tf: [sc, 0, 0, sc, 0, 0], clip: [0, 0, 210, 297], items: s.items }] });
+      } else if (f === 'A3L') {
+        // A3 liggande: den liggande A4-skylten förstorad 420/297 (≈ 141 %)
+        const sc = 420 / 297, s = layoutLiggande(a, { bild: st.bild, bilder: st.bilder, boost: 1 });
+        out.push({ w: 420, h: 297, format: 'A3L', items: [{ t: 'group', tf: [sc, 0, 0, sc, 0, 0], clip: [0, 0, 297, 210], items: s.items }] });
+      } else if (f === 'A4L') {
+        const s = layoutLiggande(a, { bild: st.bild, bilder: st.bilder, boost: 1 });
+        out.push({ w: 297, h: 210, format: 'A4L', items: s.items });
       } else if (f === 'A4') {
         const s = layoutSign(a, { bild: st.bild, bilder: st.bilder, boost: 1 });
         out.push({ w: 210, h: 297, format: 'A4', items: s.items });
@@ -1781,7 +1954,7 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
 
   const api = {
     PAL, TYPES, UNITS, FORMATS, DEFAULT_SPARR, DEFAULT_VARNING, MAX_BILDER, MAX_RUBRIK, RUBRIK_MIN,
-    defaults, analyze, previewAnalysis, pages, svg, pdf, layoutSign, bildGrupp, rubrikPlacering, rubrikNorm,
+    defaults, analyze, previewAnalysis, pages, svg, pdf, layoutSign, layoutLiggande, LIGG, RUBRIK_YTA_LIGG, bildGrupp, rubrikPlacering, rubrikNorm,
     parseKr, parseNum, fmtKr, fmtBig, fmtJmf, fmtBelopp, measure, fitSize, wrapFit, textCmds, esc, taBortVitBakgrund
   };
   root.SkyltEngine = api;
@@ -1932,7 +2105,17 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
   }
 
   /* ---------- rendering ---------- */
-  let previewUrl = null, thumbUrl = null, renderTimer = null;
+  let previewUrl = null, previewUrl2 = null, thumbUrl = null, renderTimer = null;
+  // liggande format (A3L, A4L): förhandsvisningen följer formaten, se render()
+  let blandat = false;
+  const arLiggande = f => !!(E.FORMATS[f] && E.FORMATS[f].liggande);
+  const formatNamn = f => (E.FORMATS[f] ? E.FORMATS[f].namn : f);
+  function fyllOverlay() {
+    $('#obig').src = previewUrl;
+    $('#obig2').hidden = !blandat;
+    if (blandat) $('#obig2').src = previewUrl2;
+    $('#overlay').classList.toggle('tva', blandat);
+  }
   function analyzeOpts() {
     const s = config.installningar || {};
     const o = {};
@@ -1949,13 +2132,22 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     lastA = a;
     visaRubrik(a);
     const pa = E.previewAnalysis(state, a);
-    const pg = E.pages(state, pa, ['A4'])[0];
+    // förhandsvisningen är stående, eller liggande när bara liggande format är valda; blandas de visas båda
+    const baraLigg = state.format.length > 0 && state.format.every(arLiggande);
+    blandat = !baraLigg && state.format.some(arLiggande);
+    const pg = E.pages(state, pa, [baraLigg ? 'A4L' : 'A4'])[0];
     const svg = E.svg(pg);
     previewUrl = blobUrl(svg, previewUrl);
     $('#preview').src = previewUrl;
     $('#mthumb').src = previewUrl;
-    if (!$('#overlay').hidden) $('#obig').src = previewUrl;
-    const fm = { A3: 'A3 (1 stor skylt)', A4: 'A4 (1 skylt)', A5: '2 × A5 på A4', A6: '4 × A6 på A4' };
+    for (const id of ['#preview', '#mthumb', '#obig']) $(id).classList.toggle('liggande', baraLigg);
+    if (blandat) {
+      previewUrl2 = blobUrl(E.svg(E.pages(state, pa, ['A4L'])[0]), previewUrl2);
+      $('#preview2').src = previewUrl2;
+    } else if (previewUrl2) { URL.revokeObjectURL(previewUrl2); previewUrl2 = null; }
+    $('#preview2').hidden = !blandat;
+    if (!$('#overlay').hidden) fyllOverlay();
+    const fm = { A3: 'A3 (1 stor skylt)', A3L: 'A3 liggande (1 stor skylt)', A4: 'A4 (1 skylt)', A4L: 'A4 liggande (1 skylt)', A5: '2 × A5 på A4', A6: '4 × A6 på A4' };
     $('#cap').textContent = state.format.length ? 'PDF:en innehåller: ' + state.format.map(f => fm[f]).join(' + ') : '';
     renderChecks(a);
     visaRekpris();
@@ -2004,7 +2196,7 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     $('#checks').innerHTML = items.join('');
     const n = a.errors.length;
     $('#status').innerHTML = n ? `<span class="pill err">${n === 1 ? '1 sak kvar' : n + ' saker kvar'}</span><span>innan skylten kan skrivas ut</span>` : `<span class="pill ok">✓ Klar</span><span>Skylten är redo att skrivas ut</span>`;
-    $('#mtext').innerHTML = n ? `<b>${n === 1 ? '1 sak kvar' : n + ' saker kvar'}</b>Tryck på skylten för att se den större.` : `<b>Klar att skriva ut</b>${E.esc(state.format.join(' + '))}`;
+    $('#mtext').innerHTML = n ? `<b>${n === 1 ? '1 sak kvar' : n + ' saker kvar'}</b>Tryck på skylten för att se den större.` : `<b>Klar att skriva ut</b>${E.esc(state.format.map(formatNamn).join(' + '))}`;
     $('#dl').disabled = $('#mdl').disabled = false; // knappen visar vad som saknas om man trycker
     $('#dl').classList.toggle('is-blocked', !!n); $('#mdl').classList.toggle('is-blocked', !!n);
   }
@@ -2521,7 +2713,7 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
       link.href = url; link.download = name; link.target = '_self'; link.rel = 'noopener';
       document.body.appendChild(link); link.click();
       setTimeout(() => { URL.revokeObjectURL(url); link.remove(); }, 60000);
-      toast(state.format.includes('A3') ? 'PDF:en laddas ner. Skriv ut i 100 % storlek – A3-sidan på A3-papper.' : 'PDF:en laddas ner. Skriv ut i 100 % storlek på A4.');
+      toast(state.format.some(f => f === 'A3' || f === 'A3L') ? 'PDF:en laddas ner. Skriv ut i 100 % storlek – A3-sidan på A3-papper.' : 'PDF:en laddas ner. Skriv ut i 100 % storlek på A4.');
       logSign(a, 'nedladdad');
     } catch (e) {
       console.error(e); toast('Något gick fel när PDF:en skapades. Försök igen.');
@@ -2578,7 +2770,7 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     for (const k in touchedFields) delete touchedFields[k];
     showAll = false; render();
   });
-  $('#mthumb').addEventListener('click', () => { $('#obig').src = previewUrl; $('#overlay').hidden = false; });
+  $('#mthumb').addEventListener('click', () => { fyllOverlay(); $('#overlay').hidden = false; });
   $('#oclose').addEventListener('click', () => { $('#overlay').hidden = true; });
   $('#overlay').addEventListener('click', ev => { if (ev.target.id === 'overlay') $('#overlay').hidden = true; });
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape') $('#overlay').hidden = true; });

@@ -80,6 +80,34 @@ button, input, select { font: inherit; color: inherit; }
 }
 .form-col { display: grid; gap: 14px; min-width: 0; }
 
+/* skylt eller reklamblad */
+.lage { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r); }
+.lagebtn { display: grid; gap: 1px; justify-items: center; padding: 9px 10px; border: 0; border-radius: 10px; background: transparent; cursor: pointer; font-family: var(--font-display); font-weight: 600; font-size: 1.02rem; color: var(--ink); line-height: 1.2; }
+.lagebtn small { font-family: var(--font-body); font-weight: 500; font-size: .76rem; color: var(--muted); }
+.lagebtn[aria-pressed="true"] { background: var(--surface); box-shadow: 0 1px 4px var(--paper-shadow); outline: 2px solid var(--accent); outline-offset: -2px; }
+.lagebtn[aria-pressed="true"] small { color: var(--ink); }
+
+/* varorna på reklambladet */
+.varlista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.vrad { display: flex; align-items: stretch; gap: 4px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); min-width: 0; }
+.vrad.aktiv { border-color: var(--accent); background: var(--sage); }
+.vval { all: unset; box-sizing: border-box; flex: 1; min-width: 0; display: grid; grid-template-columns: 22px 44px minmax(0, 1fr); align-items: center; gap: 10px; padding: 7px 4px 7px 10px; cursor: pointer; border-radius: 10px; }
+.vval:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.vnr { font-family: var(--font-display); font-size: .9rem; text-align: center; color: var(--muted); }
+.vthumb { width: 44px; height: 44px; border-radius: 8px; object-fit: contain; background: var(--surface); border: 1px solid var(--line); display: block; }
+.vtext { display: grid; gap: 1px; min-width: 0; }
+.vtext b { font-size: .9rem; font-weight: 700; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vtext span { font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vtext .vok { color: var(--ok); font-weight: 700; }
+.vtext .vfel { color: var(--err-ink); font-weight: 700; }
+.vknappar { display: flex; align-items: center; gap: 2px; padding-right: 6px; flex: none; }
+.vknappar button { width: 30px; height: 30px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-weight: 700; font-size: .9rem; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0; }
+.vknappar button:hover:not([disabled]) { border-color: var(--ink); }
+.vknappar button[disabled] { opacity: .35; cursor: default; }
+.vknappar .vbort:hover { border-color: var(--err-ink); color: var(--err-ink); }
+@media (pointer: coarse) { .vknappar button { width: 36px; height: 36px; } }
+.varor-under { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
+
 /* kampanjer från HQ */
 .campaigns { display: grid; gap: 8px; }
 .campaigns h2 { font-size: 1.05rem; }
@@ -201,6 +229,9 @@ button.filebtn { font: inherit; font-weight: 600; font-size: .88rem; color: var(
 .paper { background: var(--surface-2); border-radius: var(--r); padding: 16px; display: grid; place-items: center; border: 1px solid var(--line); }
 .paper img { width: 100%; max-width: 420px; aspect-ratio: 210 / 297; background: #fff; box-shadow: 0 10px 28px var(--paper-shadow), 0 1px 3px var(--paper-shadow); border-radius: 2px; }
 .paper img.liggande { aspect-ratio: 297 / 210; }
+.paper img.f-ig, .overlay img.f-ig { aspect-ratio: 4 / 5; }
+.paper img.f-story, .overlay img.f-story { aspect-ratio: 9 / 16; }
+.paper img.f-story { max-width: 330px; }
 .paper #preview2 { margin-top: 12px; }
 .paper .cap { font-size: .78rem; color: var(--muted); margin-top: 8px; text-align: center; }
 .status { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: .92rem; }
@@ -228,6 +259,8 @@ button.filebtn { font: inherit; font-weight: 600; font-size: .88rem; color: var(
   padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 12px; box-shadow: 0 -6px 18px var(--paper-shadow); }
 .mbar img { width: 46px; height: 65px; background: #fff; border-radius: 2px; box-shadow: 0 2px 6px var(--paper-shadow); flex: none; cursor: zoom-in; }
 .mbar img.liggande { width: 65px; height: 46px; }
+.mbar img.f-ig { width: 52px; height: 65px; }
+.mbar img.f-story { width: 37px; height: 65px; }
 .mbar .mtext { flex: 1; min-width: 0; font-size: .82rem; line-height: 1.3; }
 .mbar .mtext b { display: block; font-size: .9rem; }
 .mbar .btn { padding: 12px 16px; font-size: .95rem; }
@@ -238,11 +271,14 @@ button.filebtn { font: inherit; font-weight: 600; font-size: .88rem; color: var(
 .overlay .ovl { width: 100%; max-height: 100%; display: grid; place-items: center; gap: 10px; }
 .overlay img { width: min(100%, calc((100vh - 120px) * 0.7071)); width: min(100%, calc((100dvh - 120px) * 0.7071)); height: auto; aspect-ratio: 210/297; background: #fff; box-shadow: 0 10px 30px var(--paper-shadow); }
 .overlay img.liggande { width: min(100%, calc((100vh - 120px) * 1.4142)); width: min(100%, calc((100dvh - 120px) * 1.4142)); aspect-ratio: 297/210; }
+.overlay img.f-ig { width: min(100%, calc((100vh - 120px) * 0.8)); width: min(100%, calc((100dvh - 120px) * 0.8)); }
+.overlay img.f-story { width: min(100%, calc((100vh - 120px) * 0.5625)); width: min(100%, calc((100dvh - 120px) * 0.5625)); }
 .overlay.tva img, .overlay.tva img.liggande { width: min(100%, calc((100vh - 140px) * 0.4714)); width: min(100%, calc((100dvh - 140px) * 0.4714)); }
 .overlay .btn { margin-top: 2px; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 40; background: var(--ink); color: var(--bg);
   padding: 11px 16px; border-radius: 12px; font-size: .9rem; font-weight: 600; max-width: min(92vw, 520px); box-shadow: 0 8px 22px var(--paper-shadow); }
 @media (min-width: 900px) { .toast { bottom: 28px; } }
+.toastbtn { margin-left: 6px; padding: 3px 11px; border-radius: 8px; border: 1.5px solid currentColor; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
 .foot { margin-top: 22px; color: var(--muted); font-size: .8rem; display: grid; gap: 6px; }
 .foot a { color: inherit; }
 @media (prefers-reduced-motion: no-preference) {
@@ -261,7 +297,7 @@ button.filebtn { font: inherit; font-weight: 600; font-size: .88rem; color: var(
       <svg id="brandLogo" viewBox="0 0 566.93 566.93" aria-hidden="true"></svg>
       <div>
         <h1>Kampanjskyltar</h1>
-        <p>Välj skylt, fyll i varan och priset – skylten blir klar för utskrift.</p>
+        <p id="brandText">Välj skylt, fyll i varan och priset – skylten blir klar för utskrift.</p>
       </div>
     </div>
   </header>
@@ -273,6 +309,10 @@ button.filebtn { font: inherit; font-weight: 600; font-size: .88rem; color: var(
 
   <main class="layout">
     <div class="form-col">
+      <div class="lage" role="group" aria-label="Vad vill du göra?">
+        <button type="button" class="lagebtn" data-lage="skylt" aria-pressed="true">Skylt<small>en vara</small></button>
+        <button type="button" class="lagebtn" data-lage="blad" aria-pressed="false">Reklamblad<small>2–9 varor på samma blad</small></button>
+      </div>
       <section class="campaigns" id="campBox" hidden>
         <h2 id="campTitle">Kedjans kampanjer</h2>
         <div class="camp-list" id="campList"></div>
@@ -295,10 +335,32 @@ button.filebtn { font: inherit; font-weight: 600; font-size: .88rem; color: var(
                 <button type="button" class="textbtn" id="rubrikReset" hidden></button>
               </div>
             </div>
+            <div class="row" id="bladFalt" hidden>
+              <div class="field">
+                <label for="bladGaller">Gäller <span class="hint">(valfritt)</span></label>
+                <input id="bladGaller" type="text" maxlength="40" placeholder="t.ex. t.o.m. söndag 22/12 eller v. 52">
+                <p class="field-msg" data-for="bladGaller"></p>
+              </div>
+              <div class="field">
+                <label for="bladFot">Text längst ned <span class="hint">(valfritt)</span></label>
+                <input id="bladFot" type="text" maxlength="50" placeholder="t.ex. 24SJU Tillberga · öppet dygnet runt">
+                <p class="field-msg" data-for="bladFot"></p>
+              </div>
+            </div>
+          </section>
+
+          <section class="step" id="varorStep" aria-labelledby="sV" hidden>
+            <div class="step-h"><span class="n">2</span><h2 id="sV">Varor på bladet</h2><p id="varorAntal"></p></div>
+            <ol class="varlista" id="varlista" aria-label="Varorna på bladet"></ol>
+            <div class="varor-under">
+              <button type="button" class="filebtn" id="nyVara">+ Lägg till vara</button>
+              <p class="hint" id="varorHint">Tryck på en vara för att ändra den. Den första varan får störst plats.</p>
+            </div>
+            <p class="field-msg" data-for="varor"></p>
           </section>
 
           <section class="step" aria-labelledby="s2">
-            <div class="step-h"><span class="n">2</span><h2 id="s2">Vara</h2></div>
+            <div class="step-h"><span class="n">2</span><h2 id="s2">Vara</h2><p id="varaNr" hidden></p></div>
             <div class="field psok" id="psokBox" hidden>
               <label for="psok">Sök vara</label>
               <div class="psok-wrap">
@@ -396,7 +458,7 @@ button.filebtn { font: inherit; font-weight: 600; font-size: .88rem; color: var(
             <p class="hint" id="villkorHint" hidden>Priset gäller när kunden handlar andra varor för minst beloppet. Villkoret står med stor text direkt under priset på skylten.</p>
 
             <div class="subbox" id="sankBox">
-              <h3>Prisjämförelse – krävs när skylten säger att priset är sänkt</h3>
+              <h3 id="sankRubrik">Prisjämförelse – krävs när skylten säger att priset är sänkt</h3>
               <div class="field rekpris-val" id="rekprisField" hidden>
                 <label for="rekprislista">Rekpriser</label>
                 <select id="rekprislista" class="input" aria-describedby="rekprisHint"><option value="">Inga rekpriser</option></select>
@@ -418,14 +480,14 @@ button.filebtn { font: inherit; font-weight: 600; font-size: .88rem; color: var(
               <label class="check"><input type="checkbox" id="lagstaSammaSomOrd"><span>Samma som ordinarie pris<small>Kryssa i om varan inte haft något lägre pris de senaste 30 dagarna.</small></span></label>
               <label class="check"><input type="checkbox" id="ordFran"><span>Skriv ”från” före ordinarie pris<small>När sorterna har olika ordinarie pris – ange då det lägsta.</small></span></label>
               <label class="check"><input type="checkbox" id="farskvara"><span>Färskvara med kort hållbarhet<small>Undantag: lägsta pris de senaste 30 dagarna behöver inte anges för varor som snabbt blir sämre.</small></span></label>
-              <p class="law">Enligt prisinformationslagen ska en skylt som visar sänkt pris också visa det lägsta pris varan haft de senaste 30 dagarna – och det sänkta priset ska jämföras med det.</p>
+              <p class="law" id="sankLag">Enligt prisinformationslagen ska en skylt som visar sänkt pris också visa det lägsta pris varan haft de senaste 30 dagarna – och det sänkta priset ska jämföras med det.</p>
             </div>
             <p class="hint" id="noSankHint" hidden>Den här skylten visar inget ordinarie pris, eftersom den inte säger att priset är sänkt.</p>
           </section>
 
           <section class="step" aria-labelledby="s4">
             <div class="step-h"><span class="n">4</span><h2 id="s4">Extra</h2><p>valfritt</p></div>
-            <div class="field">
+            <div class="field" id="bubblaField">
               <span class="lbl">Pratbubbla</span>
               <div class="seg" role="radiogroup" aria-label="Pratbubbla">
                 <label><input type="radio" name="bubbla" value="ingen"><span>Ingen</span></label>
@@ -439,7 +501,7 @@ button.filebtn { font: inherit; font-weight: 600; font-size: .88rem; color: var(
               </div>
             </div>
             <div class="row">
-              <div class="field">
+              <div class="field" id="gallerField">
                 <label for="galler">Gäller</label>
                 <input id="galler" type="text" maxlength="40" placeholder="t.ex. t.o.m. 12/10 eller v. 41">
                 <p class="field-msg" data-for="galler"></p>
@@ -453,8 +515,8 @@ button.filebtn { font: inherit; font-weight: 600; font-size: .88rem; color: var(
           </section>
 
           <section class="step" aria-labelledby="s5">
-            <div class="step-h"><span class="n">5</span><h2 id="s5">Format</h2><p>välj ett eller flera</p></div>
-            <div class="seg" role="group" aria-label="Format">
+            <div class="step-h"><span class="n">5</span><h2 id="s5">Format</h2><p id="formatUnder">välj ett eller flera</p></div>
+            <div class="seg" role="group" aria-label="Format" id="skyltFormat">
               <label><input type="checkbox" name="format" value="A3"><span>A3 – 1 stor skylt</span></label>
               <label><input type="checkbox" name="format" value="A3L"><span>A3 liggande</span></label>
               <label><input type="checkbox" name="format" value="A4"><span>A4 – 1 skylt</span></label>
@@ -462,7 +524,15 @@ button.filebtn { font: inherit; font-weight: 600; font-size: .88rem; color: var(
               <label><input type="checkbox" name="format" value="A5"><span>A5 – 2 per ark</span></label>
               <label><input type="checkbox" name="format" value="A6"><span>A6 – 4 hyllpratare</span></label>
             </div>
-            <p class="hint">A4 (även liggande), A5 och A6 skrivs ut på vanligt A4-papper. A3 (även liggande) kräver en skrivare som klarar A3 (eller ett tryckeri).</p>
+            <p class="hint" id="skyltFormatHint">A4 (även liggande), A5 och A6 skrivs ut på vanligt A4-papper. A3 (även liggande) kräver en skrivare som klarar A3 (eller ett tryckeri).</p>
+            <div class="seg" role="radiogroup" aria-label="Reklambladets format" id="bladFormat" hidden>
+              <label><input type="radio" name="bladformat" value="A4"><span>A4</span></label>
+              <label><input type="radio" name="bladformat" value="A3"><span>A3</span></label>
+              <label><input type="radio" name="bladformat" value="IG"><span>Inlägg 4:5</span></label>
+              <label><input type="radio" name="bladformat" value="STORY"><span>Story 9:16</span></label>
+              <label><input type="radio" name="bladformat" value="SKARM"><span>Skärm 9:16</span></label>
+            </div>
+            <p class="hint" id="bladFormatHint" hidden>A4 skrivs ut på vanligt papper, A3 kräver en A3-skrivare. Inlägg 4:5 är en bild för Facebook och Instagram, Story 9:16 för deras story och Skärm 9:16 för butikens skärmar (stående Full HD). Vill du ha flera format laddar du ner ett i taget.</p>
             <p class="field-msg" data-for="format"></p>
           </section>
         </div>
@@ -482,7 +552,7 @@ button.filebtn { font: inherit; font-weight: 600; font-size: .88rem; color: var(
         <div class="small-actions"><button type="button" id="reset">Töm formuläret</button></div>
       </div>
       <div class="foot">
-        <span>Skriv ut i 100 % storlek (”Faktisk storlek”), inte ”Anpassa till sida”.</span>
+        <span id="utskriftTips">Skriv ut i 100 % storlek (”Faktisk storlek”), inte ”Anpassa till sida”.</span>
         <span id="contact"></span>
       </div>
     </aside>
@@ -1387,7 +1457,7 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     const capH = s * 0.69, preCap = pre ? s * 0.66 * 0.74 : 0, gap = pre ? s * 0.12 : 0;
     // villkoret under priset (och under ”+ pant”); hela blocket centreras i stjärnan
     const V = d.villkorRader ? villkorEtikett(d.villkorRader, bc[0], maxW, b || 1, g && g.hogerKant) : null;
-    const vTop = V ? (d.pant ? Math.max(5.2, s * 0.115) * 1.75 + 2 : Math.max(3, s * 0.075)) : 0;
+    const vTop = V ? (d.pant ? Math.max(g && g.pantMin ? g.pantMin : 5.2, s * 0.115) * 1.75 + 2 : Math.max(3, s * 0.075)) : 0;
     const vH = V ? vTop + V.h : 0;
     const blockH = capH + gap + preCap + vH;
     const yBase = bc[1] + blockH / 2 - vH;
@@ -1415,7 +1485,7 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
       items.push({ t: 'path', cmds: preCmds, fill: T.multiText });
     }
     if (d.pant) {
-      const ps = Math.max(5.2, s * 0.115);
+      const ps = Math.max(g && g.pantMin ? g.pantMin : 5.2, s * 0.115);
       items.push({ t: 'path', cmds: textCmds('+ pant', 'm', ps, x0 + W, yBase + ps * 1.35, { align: 'right' }), fill: PAL.black });
     }
     if (V) {
@@ -1952,8 +2022,409 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     return antal > 0;
   }
 
+  /* ------------------------------------------------------------------
+   * Reklamblad: 2–9 varor på samma blad, i skylttypens stil
+   * Överst skylttypens platta med rubriken, gnistorna och loggan; varorna i vita rutor under (rutnätet anpassar sig
+   * efter antalet); giltighetstid och butikens text i ett band längst ned. Varje ruta har samma uppgifter och regler
+   * som en skylt: namn, bild, pris i stjärnan, jämförpris och – när bladet säger att priset är sänkt – ordinarie pris
+   * och lägsta pris de senaste 30 dagarna.
+   * Alla mått i mm med bredden 210: A4 (210 × 297), A3 = A4-bladet förstorat 297/210, och de digitala bladen ritas i
+   * samma skala med annan höjd (1080 px bred bild = 210 mm): inlägg 4:5 och story/skärm 9:16.
+   * ------------------------------------------------------------------ */
+  const BLAD_MIN = 2, BLAD_MAX = 9;
+  const BLAD_FORMAT = {
+    A4: { namn: 'A4', beskr: 'utskrift på vanligt A4-papper', w: 210, h: 297 },
+    A3: { namn: 'A3', beskr: 'samma blad i A3 (kräver A3-skrivare)', w: 210, h: 297, skala: 297 / 210 },
+    IG: { namn: 'Inlägg 4:5', beskr: 'bild 1080 × 1350 px för Facebook och Instagram', w: 210, h: 262.5, px: [1080, 1350] },
+    // story: appens namnrad och svarsfält ligger över bildens översta och nedersta ca 250 px – rubrik och varor hålls fria
+    STORY: { namn: 'Story 9:16', beskr: 'bild 1080 × 1920 px för Instagram- och Facebook-story', w: 210, h: 1120 / 3, px: [1080, 1920], fri: [48.6, 48.6] },
+    SKARM: { namn: 'Skärm 9:16', beskr: 'bild 1080 × 1920 px för butikens skärmar', w: 210, h: 1120 / 3, px: [1080, 1920] }
+  };
+  const RUBRIK_YTA_BLAD = { cx: 92, cy: 25, b: 136, h: 30, max1: 24, max2: 15 };
+  const RUBRIK_MIN_BLAD = 8;
+
+  function bladDefaults() {
+    return { typ: 'battre', rubrik: '', galler: '', fot: '', format: 'A4', varor: [] };
+  }
+
+  // Varje vara kontrolleras som en skylt av bladets typ (utan egen rubrik, pratbubbla och giltighetstid – de hör till
+  // bladet). Bladets egna fel och varningar har vara: undefined, varornas har vara: index.
+  function analyzeBlad(blad, opts) {
+    blad = blad || {};
+    const T = TYPES[blad.typ] || TYPES.battre;
+    const errors = [], warnings = [], checks = [];
+    const d = { typ: T.id };
+    const varor = (blad.varor || []).map(v => {
+      const st = Object.assign(defaults(), v, { typ: T.id, rubrik: '', galler: '', bubbla: 'ingen', bubbelText: '', format: [] });
+      const a = analyze(st, opts);
+      a.warnings = a.warnings.filter(w => w.field !== 'typ');
+      return a;
+    });
+    const n = varor.length;
+    if (n < BLAD_MIN) errors.push({ field: 'varor', msg: n ? 'Lägg till minst en vara till – ett reklamblad har 2–9 varor.' : 'Lägg till varorna som ska vara med på bladet (2–9 varor).' });
+    if (n > BLAD_MAX) errors.push({ field: 'varor', msg: `Högst ${BLAD_MAX} varor på ett reklamblad.` });
+
+    const rubrik = rubrikNorm(blad.rubrik);
+    d.rubrikEgen = !!rubrik && rubrik !== T.namn;
+    if (d.rubrikEgen) {
+      d.rubrikText = rubrik;
+      const saknas = rubrikSaknas(rubrik);
+      if (Array.from(rubrik).length > MAX_RUBRIK) errors.push({ field: 'rubrik', msg: `Högst ${MAX_RUBRIK} tecken i texten högst upp.` });
+      else if (saknas.length) errors.push({ field: 'rubrik', msg: `${saknas.map(c => '”' + c + '”').join(' ')} finns inte i rubrikens typsnitt. Använd bokstäver, siffror och ! ? . , - & % : + / ' i texten högst upp.` });
+      else if (rubrikPlacering(T, rubrik, bladYtor(0)).size < RUBRIK_MIN_BLAD) errors.push({ field: 'rubrik', msg: 'Texten högst upp får inte plats (högst två rader). Korta den eller använd kortare ord, t.ex. VECKANS KLIPP!' });
+      if (!T.sankning && SANKT_RUBRIK.test(rubrik)) {
+        warnings.push({ field: 'rubrik', msg: `”${rubrik}” låter som ett sänkt pris, men ${T.namn} visar inte ordinarie pris och lägsta pris de senaste 30 dagarna. Välj BÄTTRE PRIS! eller SUPER KLIPP! så kommer prisuppgifterna med.`, soft: true });
+      }
+    }
+    const g = String(blad.galler || '').trim();
+    if (g.length > 40) errors.push({ field: 'bladGaller', msg: 'Max 40 tecken.' });
+    d.gallerText = g ? (/^gäller/i.test(g) ? g : 'Gäller ' + g) : '';
+    const fot = String(blad.fot || '').trim().replace(/\s+/g, ' ');
+    if (fot.length > 50) errors.push({ field: 'bladFot', msg: 'Max 50 tecken.' });
+    const fotHit = wordHit(fot, (opts && opts.sparrOrd) || DEFAULT_SPARR);
+    if (fotHit) errors.push({ field: 'bladFot', msg: `”${fotHit}” får inte stå på bladet (tobak och nikotin marknadsförs inte i appen).` });
+    d.fotText = fot;
+    if (T.id === 'superklipp') warnings.push({ field: 'typ', msg: 'SUPER KLIPP! ska bara användas vid speciella tillfällen – helst bara ett sådant blad eller en sådan skylt i butiken.', soft: true });
+
+    // varornas meddelanden: samma regler som på skylten, med orden för ett blad
+    const bladOrd = m => String(m).replace('Skriv vilken vara skylten gäller.', 'Skriv vilken vara det gäller.')
+      .replace('(krävs när skylten säger att priset är sänkt)', '(krävs när bladet säger att priset är sänkt)')
+      .replace('En skylt som säger att priset är sänkt', 'Ett blad som säger att priset är sänkt')
+      .replace('Kampanjskyltar för tobak', 'Reklamblad för tobak').replace('innan skylten sätts upp', 'innan bladet används');
+    varor.forEach((a, i) => {
+      for (const e of a.errors) errors.push({ field: e.field, msg: bladOrd(e.msg), vara: i });
+      for (const w of a.warnings) warnings.push(Object.assign({}, w, { msg: bladOrd(w.msg), vara: i }));
+    });
+    if (n >= BLAD_MIN && varor.every(a => a.d.jmfText)) checks.push({ ok: true, msg: `Jämförpriset räknas fram automatiskt för ${n === 2 ? 'båda varorna' : 'alla ' + n + ' varor'}.` });
+    if (T.sankning && n >= BLAD_MIN && varor.every(a => a.d.lagstaText || a.d.ordText)) checks.push({ ok: true, msg: '30-dagarsregeln: varje vara visar ordinarie pris och lägsta pris de senaste 30 dagarna (utom färskvaror).' });
+    if (!T.sankning) checks.push({ ok: true, msg: `${T.namn} visar inget ordinarie pris (bladet påstår inte att priserna är sänkta).` });
+    return { ok: errors.length === 0, errors, warnings, checks, d, T, varor };
+  }
+
+  // För förhandsvisningen: platshållare där uppgifter saknas, och minst två rutor så att bladet syns från början.
+  function previewBlad(blad, A) {
+    const varor = (blad.varor || []).map((v, i) => {
+      const st = Object.assign(defaults(), v, { typ: A.T.id, bubbla: 'ingen' });
+      return previewAnalysis(st, A.varor[i]);
+    });
+    for (let i = varor.length; i < BLAD_MIN; i++) {
+      const st = Object.assign(defaults(), { typ: A.T.id, bubbla: 'ingen', erbjudande: 'st' });
+      varor.push(previewAnalysis(st, analyze(st)));
+    }
+    return Object.assign({}, A, { varor, preview: true });
+  }
+
+  // Ytan för en egen rubrik (rubrikPlacering vill ha en yta per skylttyp)
+  function bladYtor(dy) {
+    const Y = Object.assign({}, RUBRIK_YTA_BLAD, { cy: RUBRIK_YTA_BLAD.cy + dy });
+    return { battre: Y, superklipp: Y, stormarknad: Y, nyhet: Y };
+  }
+  // Plattan: samma uppbyggnad som skyltarnas (mörk bas, ljusare överdel med avskuren vänsterhörna och rundad spets),
+  // låg nog att ge plats åt varorna. dy sänker plattans underkant (story: rubriken under appens namnrad).
+  function bladPlatta(dy) {
+    const w = 210, L0 = [0, 42 + dy], R0 = [w, 35 + dy], V = [80, 58 + dy];
+    const unit = (p, q) => { const ex = q[0] - p[0], ey = q[1] - p[1], l = Math.hypot(ex, ey); return [ex / l, ey / l]; };
+    const ul = unit(V, L0), ur = unit(V, R0), dd = 3.8;
+    const P1 = [V[0] + ul[0] * dd, V[1] + ul[1] * dd], P2 = [V[0] + ur[0] * dd, V[1] + ur[1] * dd];
+    const base = [['M', 0, 0], ['L', w, 0], ['L', R0[0], R0[1]], ['L', P2[0], P2[1]], ['Q', V[0], V[1], P1[0], P1[1]], ['L', L0[0], L0[1]], ['Z']];
+    const onL = x => [x, L0[1] + (V[1] - L0[1]) * (x / V[0])];
+    const onR = x => [x, V[1] + (R0[1] - V[1]) * ((x - V[0]) / (R0[0] - V[0]))];
+    const A = onL(V[0] - 15.5), B = onR(V[0] + 38);
+    const top = [['M', 0, 20], ['Q', 21.4, 6.4, 43.4, 0], ['L', w, 0], ['L', R0[0], R0[1]], ['L', B[0], B[1]], ['Q', V[0] - 3.1, V[1] - 4.6, A[0], A[1]], ['L', L0[0], L0[1]], ['Z']];
+    return { base, top, V };
+  }
+  function bladRubrik(items, T, d, dy) {
+    const shadow = T.headShadow, rader = [];
+    const cx = RUBRIK_YTA_BLAD.cx, bredd = RUBRIK_YTA_BLAD.b;
+    if (d && d.rubrikEgen && d.rubrikText) {
+      const R = rubrikPlacering(T, d.rubrikText, bladYtor(dy));
+      R.rader.forEach((r, i) => rader.push({ txt: r, size: R.size, cx: R.cx, y: R.baslinjer[i] }));
+    } else if (T.id === 'stormarknad') {
+      const s1 = fitSize(T.rubrik[0], 'h', 118, 11), s2 = fitSize(T.rubrik[1], 'h', bredd, 22);
+      rader.push({ txt: T.rubrik[0], size: s1, cx, y: dy + 16 }, { txt: T.rubrik[1], size: s2, cx, y: dy + 17.5 + s2 * 0.92 });
+    } else if (T.id === 'nyhet') {
+      const s = fitSize(T.rubrik[0], 'h', bredd, 30);
+      rader.push({ txt: T.rubrik[0], size: s, cx: 88, y: dy + 36 });
+    } else {
+      const txt = T.rubrik.join(' ');
+      const s = fitSize(txt, 'h', bredd, 24);
+      rader.push({ txt, size: s, cx, y: dy + 33 });
+    }
+    for (const r of rader) {
+      if (shadow) items.push({ t: 'path', cmds: textCmds(r.txt, 'h', r.size, r.cx + r.size * 0.045, r.y + r.size * 0.034, { align: 'center' }), fill: shadow });
+      items.push({ t: 'path', cmds: textCmds(r.txt, 'h', r.size, r.cx, r.y, { align: 'center' }), fill: T.headText });
+    }
+    let bred = rader[0], bw = 0;
+    for (const r of rader) { const w = measure(r.txt, 'h', r.size); if (w > bw) { bw = w; bred = r; } }
+    return { x0: bred.cx - bw / 2, x1: bred.cx + bw / 2, topp: bred.y - bred.size * RUBRIK_CAP };
+  }
+  // Gnistorna (mallens två par) i 80 % storlek vid rubrikens bredaste rad – det högra paret ovanför loggan
+  function bladGnistor(items, T, x0, x1, topp, dy) {
+    if (!T.sparks) return;
+    const s = 0.8, [h1, h2, v1, v2] = ASSETS.sparks;
+    const ty = Math.max(topp, dy + 16.5);                // det högra paret når 15 mm över versalerna – inte över plattans kant
+    const lagg = (tris, ax, ay, tx) => { for (const tri of tris) items.push({ t: 'path', cmds: polyCmds(tri.map(([x, y]) => [tx + (x - ax) * s, ty + (y - ay) * s])), fill: T.sparks }); };
+    lagg([v1, v2], 33.31, 31.7, x0 - 8.1 * s);
+    lagg([h1, h2], 159.19, 31.7, x1 + 9.6 * s);
+  }
+
+  // Ritobjektens yttre gränser (banornas alla punkter, bilder, grupper med transform)
+  function itemsBox(list) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const add = (x, y) => { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; };
+    const walk = (its, m) => {
+      for (const it of its) {
+        if (it.t === 'path') { for (const c of it.cmds) for (let j = 1; j < c.length; j += 2) { const p = m(c[j], c[j + 1]); add(p[0], p[1]); } }
+        else if (it.t === 'image') { for (const [px, py] of [[it.x, it.y], [it.x + it.w, it.y + it.h]]) { const p = m(px, py); add(p[0], p[1]); } }
+        else if (it.t === 'group') { const f = it.tf; walk(it.items, (px, py) => m(f[0] * px + f[2] * py + f[4], f[1] * px + f[3] * py + f[5])); }
+      }
+    };
+    walk(list || [], (x, y) => [x, y]);
+    return x1 >= x0 ? { x0, y0, x1, y1 } : null;
+  }
+
+  // Rutnätet: n varor i rader (högst 3 per rad, högst 4 rader, raderna lika höga, rutorna i en rad lika breda).
+  // Den uppdelning vinner där den minsta rutan är störst – det avgör hur stort priset kan bli – och vid lika den med
+  // störst rutor sammanlagt. Rader med färre (större) rutor kommer först, så att den första varan blir störst.
+  function bladRader(n, W, H, gap) {
+    let bast = null;
+    const prova = rader => {
+      const rh = (H - gap * (rader.length - 1)) / rader.length;
+      let minE = Infinity, sum = 0;
+      for (const k of rader) {
+        const rw = (W - gap * (k - 1)) / k, e = Math.min(rw, rh * 1.2);
+        minE = Math.min(minE, e); sum += e * k;
+      }
+      if (!bast || minE > bast.minE + 1e-6 || (Math.abs(minE - bast.minE) <= 1e-6 && sum > bast.sum + 1e-6)) bast = { rader, minE, sum };
+    };
+    const gen = (kvar, rader) => {
+      if (kvar === 0) { prova(rader); return; }
+      if (rader.length >= 4) return;
+      for (let k = 1; k <= Math.min(3, kvar); k++) gen(kvar - k, rader.concat(k));
+    };
+    gen(Math.max(1, n), []);
+    return bast.rader;
+  }
+
+  // Uppgifterna om priset i en ruta: samma piller som på skylten (ordinarie pris + jämförpris), lägsta pris under och
+  // max per kund över. Ryms inte pillret med läsbar text staplas ordinarie pris ovanför jämförpriset. Ritas med
+  // överkanten vid y = 0; returnerar ritobjekten och höjden.
+  function bladFot(a, cx, maxW, fsT, fsMin) {
+    const T = a.T, d = a.d, out = [];
+    const left = T.footer === 'two' ? d.ordText : null, right = d.jmfText;
+    const sida = fs => (left ? measure(left, 'm', fs) + fs * 0.83 * 1.8 : 0) + (right ? measure(right, 'm', fs) + fs * 0.83 * 2.4 : 0);
+    const stapel = fs => Math.max(left ? measure(left, 'm', fs) + fs * 0.83 * 2.4 : 0, right ? measure(right, 'm', fs) + fs * 0.83 * 2.4 : 0);
+    // bredvid varandra så länge texten blir minst fsMin (läsbar i utskrift), annars staplat
+    let fs = fsT, stapla = false;
+    if (left && right) {
+      const fSida = Math.min(fsT, fsT * maxW / sida(fsT));
+      if (fSida >= fsMin) fs = fSida;
+      else { stapla = true; fs = Math.min(fsT, fsT * maxW / stapel(fsT)); }
+    } else if (left || right) fs = Math.min(fsT, fsT * maxW / sida(fsT));
+    const h = fs * 2.075, pad = fs * 0.83, in1 = fs * 0.104, gap = fs * 0.42;
+    let y = 0;
+    const P = (cmds, fill) => out.push({ t: 'path', cmds, fill });
+    if (d.extraText) {
+      const s = Math.min(fs * 0.87, fitSize(d.extraText, 'm', maxW, fs * 0.87));
+      P(textCmds(d.extraText, 'm', s, cx, y + s * 0.72, { align: 'center' }), PAL.black);
+      y += s * 0.72 + gap * 1.4;
+    }
+    const vitt = (txt, yc) => {                          // ordinarie pris: vitt fält med mörk kant (pillrets vänstra del)
+      const w = measure(txt, 'm', fs) + pad * 2.4, x = cx - w / 2;
+      P(roundRectCmds(x, yc - h / 2, w, h, h / 2), PAL.ink);
+      P(roundRectCmds(x + in1, yc - h / 2 + in1, w - 2 * in1, h - 2 * in1, (h - 2 * in1) / 2), PAL.white);
+      P(textCmds(txt, 'm', fs, cx, yc + fs * 0.36, { align: 'center' }), PAL.black);
+    };
+    const morkt = (txt, yc) => {
+      const w = measure(txt, 'm', fs) + pad * 2.4;
+      P(roundRectCmds(cx - w / 2, yc - h / 2, w, h, h / 2), PAL.ink);
+      P(textCmds(txt, 'm', fs, cx, yc + fs * 0.36, { align: 'center' }), PAL.white);
+    };
+    if (left && right && !stapla) {
+      const wl = measure(left, 'm', fs), wr = measure(right, 'm', fs);
+      const segL = pad + wl + pad * 0.8, segR = wr + pad * 2, total = segL + segR, x = cx - total / 2, yc = y + h / 2;
+      P(roundRectCmds(x, yc - h / 2, total, h, h / 2), PAL.ink);
+      P(roundRectCmds(x + in1, yc - h / 2 + in1, segL + h * 0.5 - in1, h - 2 * in1, (h - 2 * in1) / 2), PAL.white);
+      P(roundRectCmds(x + segL, yc - h / 2, segR, h, h / 2), PAL.ink);
+      P(textCmds(left, 'm', fs, x + pad, yc + fs * 0.36), PAL.black);
+      P(textCmds(right, 'm', fs, x + segL + segR / 2, yc + fs * 0.36, { align: 'center' }), PAL.white);
+      y += h;
+    } else {
+      if (left) { vitt(left, y + h / 2); y += h + (right ? gap : 0); }
+      if (right) { morkt(right, y + h / 2); y += h; }
+    }
+    if (d.lagstaText) {
+      const s = Math.min(fs * 0.9, fitSize(d.lagstaText, 'r', maxW, fs * 0.9));
+      P(textCmds(d.lagstaText, 'r', s, cx, y + gap + s * 0.72, { align: 'center' }), PAL.black);
+      y += gap + s * 0.98;
+    }
+    return { items: out, h: y, fs };
+  }
+  const flytta = (list, dx, dy) => ({ t: 'group', tf: [1, 0, 0, 1, dx, dy], items: list });
+
+  // En vara i en ruta – samma delar som på skylten: namn och undertext, bild, stjärnan med priset (ritad i skyltens
+  // mått och skalad som en enhet, så att proportionerna följer med) och uppgifterna om priset.
+  //   hög ruta:          namnet överst, bilden till vänster och stjärnan till höger, uppgifterna längst ned
+  //   bred ruta:         bilden till vänster; namn, stjärna och uppgifter under varandra till höger
+  //   mycket bred ruta:  bild | namn och uppgifter | stjärna
+  function bladRuta(items, va, box, T, digital) {
+    const [x, y, w, h] = box, a = va.a, d = a.d;
+    const kort = Math.min(w, h), r = Math.min(3.5, kort * 0.05);
+    items.push({ t: 'path', cmds: roundRectCmds(x + 0.45, y + 0.7, w, h, r), fill: PAL.black, op: 0.16 });
+    items.push({ t: 'path', cmds: roundRectCmds(x, y, w, h, r), fill: PAL.white });
+    const pad = Math.max(2.4, Math.min(4.5, kort * 0.05));
+    const bilder = bildLista(va), hasImg = bilder.length > 0;
+    const aspekt = w / h, tz = digital ? 1.12 : 1;    // digitala blad visas mindre (i mobilen): lite större text
+    const gap = Math.max(1.2, kort * 0.025);
+
+    // spalten för namn och uppgifter, och var bilden och stjärnan hamnar
+    // bildgruppens ungefärliga proportioner (bredd/höjd; flera sorter står bredvid varandra): en hög burk får en smal
+    // bildspalt och mer plats åt namn och pris, en bred chokladkaka en bredare
+    const bildAr = hasImg ? bilder[0].iw / bilder[0].ih * (1 + 0.55 * (bilder.length - 1)) : 1;
+    let t0, t1, bildBox = null, prisRuta = null;
+    if (aspekt >= 2.2) {
+      const bw = hasImg ? Math.max(w * 0.18, Math.min(w * 0.34, (h - 2 * pad) * bildAr + pad)) : 0, pw = Math.min(h * 1.15, w * 0.36);
+      t0 = x + pad + bw; t1 = x + w - pad - pw;
+      if (hasImg) bildBox = [x + pad, y + pad, bw - pad, h - 2 * pad];
+      prisRuta = [t1, y + pad * 0.6, pw, h - pad * 1.2];
+    } else if (aspekt >= 1.15 && !hasImg) {
+      // bred ruta utan bild: namn och uppgifter till vänster, stjärnan i hela höjden till höger
+      t0 = x + pad; t1 = x + w * 0.5;
+      prisRuta = [x + w * 0.47, y + pad * 0.6, w * 0.53 - pad * 0.6, h - pad * 1.2];
+    } else if (aspekt >= 1.3 && hasImg) {
+      const andel = Math.max(0.3, Math.min(0.5, ((h - 2 * pad) * bildAr + 2 * pad) / w));
+      t0 = x + w * andel; t1 = x + w - pad;
+      bildBox = [x + pad, y + pad, w * andel - pad * 1.6, h - 2 * pad];
+    } else { t0 = x + pad; t1 = x + w - pad; }
+    const tw = t1 - t0, tcx = (t0 + t1) / 2;
+
+    // namn och undertext + uppgifterna om priset; krymps (q) om stjärnan annars får mindre än 40 % av höjden
+    const bredSpalt = !!prisRuta;
+    const gor = q => {
+      const nMax = Math.max(3.6, Math.min(11, tw * (bredSpalt ? 0.11 : 0.09), h * 0.11)) * tz * q;
+      const nf = d.produkt ? wrapFit(d.produkt, 'p', tw, nMax, Math.max(2.6, nMax * 0.55), 2) : null;
+      const sf = nf && d.undertext ? wrapFit(d.undertext, 'r', tw, Math.max(2.2, nf.size * 0.5), 2, 2) : null;
+      const namn = [];
+      if (nf) namnBlock(namn, nf, sf, tcx, 0, Math.max(0.6, nf.size * 0.12));
+      const nb = itemsBox(namn);
+      const fsT = Math.max(2.5, Math.min(4.4, tw * (bredSpalt ? 0.06 : 0.05))) * tz * q;
+      const fot = bladFot(a, tcx, tw, fsT, 2.4 * tz);
+      return { nf, namn, nH: nb ? nb.y1 : 0, fot };
+    };
+    const inre = h - 2 * pad;
+    let N = gor(1);
+    for (const q of [0.92, 0.85, 0.78, 0.72]) {
+      if (prisRuta || inre - N.nH - N.fot.h - 2 * gap >= 0.4 * inre) break;
+      N = gor(q);
+    }
+    const { nf, namn, nH, fot } = N;
+
+    // stjärnan med priset, skalad till en yta
+    const enhet = [{ t: 'path', cmds: burstCmds(0, 0, 1), fill: T.burst }];
+    if (d.bigText) priceBlock(enhet, a, [0, 0], 1, true, 1, { maxW: 100, maxSize: 62, hogerKant: 1e4, pantMin: 8.5 });
+    const eb = itemsBox(enhet);
+    let k = 0;
+    const placera = (rx, ry, rw, rh) => {
+      k = Math.max(0.01, Math.min(rw / (eb.x1 - eb.x0), rh / (eb.y1 - eb.y0)));
+      items.push({ t: 'group', tf: [k, 0, 0, k, rx + rw / 2 - k * (eb.x0 + eb.x1) / 2, ry + rh / 2 - k * (eb.y0 + eb.y1) / 2], items: enhet });
+    };
+
+    if (prisRuta) {
+      // mycket bred: namn och uppgifter som ett block mitt i spalten, stjärnan till höger
+      if (bildBox) items.push(...bildGrupp(bilder, bildBox));
+      const blockH = nH + (fot.h ? gap * 2 + fot.h : 0), by = y + (h - blockH) / 2;
+      items.push(flytta(namn, 0, by));
+      if (fot.h) items.push(flytta(fot.items, 0, by + nH + gap * 2));
+      placera(...prisRuta);
+    } else {
+      items.push(flytta(namn, 0, y + pad));
+      const fTop = y + h - pad - fot.h;
+      if (fot.h) items.push(flytta(fot.items, 0, fTop));
+      const mTop = y + pad + nH + gap, mBot = (fot.h ? fTop : y + h - pad) - gap, mH = Math.max(4, mBot - mTop);
+      if (bildBox) { items.push(...bildGrupp(bilder, bildBox)); placera(t0, mTop, tw, mH); }
+      else if (hasImg) { items.push(...bildGrupp(bilder, [x + pad, mTop, w * 0.5, mH])); placera(x + w * 0.4, mTop, w * 0.6 - pad, mH); }
+      else placera(t0, mTop, tw, mH);
+    }
+    return { pris: k * 62, namn: nf ? nf.size : 0, fot: fot.fs };
+  }
+
+  function layoutBlad(A, o) {
+    o = o || {};
+    const F = BLAD_FORMAT[o.format] || BLAD_FORMAT.A4;
+    const W = F.w, H = F.h, T = A.T, d = A.d, digital = !!F.px;
+    const fri = F.fri || [0, 0];
+    // story: hela rubriken (även prickarna i Ä) under appens namnrad – plattan sänks så mycket som behövs
+    let dy = 0;
+    if (fri[0]) { const prov = []; bladRubrik(prov, T, d, 0); dy = Math.max(0, fri[0] + 1 - itemsBox(prov).y0); }
+    const items = [], delar = {}, rutor = [], rutDelar = [];
+    const del = (namn, fn) => { const i0 = items.length; fn(); delar[namn] = [i0, items.length]; };
+    const P = (cmds, fill) => items.push({ t: 'path', cmds, fill });
+
+    const band = !!(d.gallerText || d.fotText);
+    const bandH = digital ? 16 : 14;
+    const bandY = H - fri[1] - bandH;
+    const gx = 7, gTop = 64 + dy, gBot = band ? bandY - 3.5 : H - fri[1] - 8, gap = 3.5;
+
+    del('bakgrund', () => { P(rectCmds(0, 0, W, H), T.bg); P(raysCmds(W / 2, (gTop + gBot) / 2), T.ray); });
+    const H2 = bladPlatta(dy);
+    del('platta', () => { P(H2.base, T.headDark); P(H2.top, T.head); });
+    let bredast = null;
+    del('rubrik', () => { bredast = bladRubrik(items, T, d, dy); });
+    del('gnistor', () => bladGnistor(items, T, bredast.x0, bredast.x1, bredast.topp, dy));
+    del('logga', () => items.push(...logoItems(182, 43 + dy, 34)));
+
+    // band längst ned: giltighetstid till vänster, butikens text till höger (eller en av dem i mitten)
+    del('band', () => {
+      if (!band) return;
+      P(rectCmds(0, bandY, W, H - bandY), T.headDark);  // story: bandet går ända ned, texten står ovanför appens svarsfält
+      const fg = T.id === 'stormarknad' ? PAL.ink : PAL.white;
+      const s0 = digital ? 5.4 : 4.6, yb = bandY + bandH / 2 + s0 * 0.36;
+      const texter = [d.gallerText, d.fotText].filter(Boolean);
+      if (texter.length === 2) {
+        const s = Math.min(s0, (W - 2 * 12 - 8) / (measure(texter[0], 'm', 1) + measure(texter[1], 'p', 1)));
+        P(textCmds(texter[0], 'm', s, 12, yb), fg);
+        P(textCmds(texter[1], 'p', s, W - 12, yb, { align: 'right' }), fg);
+      } else {
+        const st = d.fotText ? 'p' : 'm';
+        const s = Math.min(s0, fitSize(texter[0], st, W - 24, s0));
+        P(textCmds(texter[0], st, s, W / 2, yb, { align: 'center' }), fg);
+      }
+    });
+
+    // varorna
+    const varor = A.varor || [];
+    const rader = bladRader(varor.length, W - 2 * gx, gBot - gTop, gap);
+    const rh = (gBot - gTop - gap * (rader.length - 1)) / rader.length;
+    const matt = [];
+    del('varor', () => {
+      let i = 0;
+      rader.forEach((kol, r) => {
+        const rw = (W - 2 * gx - gap * (kol - 1)) / kol;
+        for (let c = 0; c < kol && i < varor.length; c++, i++) {
+          const box = [gx + c * (rw + gap), gTop + r * (rh + gap), rw, rh];
+          const j0 = items.length;
+          rutor.push(box);
+          matt.push(bladRuta(items, { a: varor[i], bilder: (o.bilder || [])[i] || [] }, box, T, digital));
+          rutDelar.push([j0, items.length]);
+        }
+      });
+    });
+    return { w: W, h: H, items, delar, rutor, rutDelar, rader, matt, gTop, gBot, bandY: band ? bandY : null };
+  }
+
+  // Sidor för ett reklamblad i ett format: A4 och A3 (PDF) eller en digital bild (px = bildens storlek i pixlar)
+  function bladSidor(blad, A, format) {
+    const f = BLAD_FORMAT[format] ? format : 'A4';
+    const F = BLAD_FORMAT[f];
+    const bilder = (blad.varor || []).map(v => bildLista(v));
+    const L = layoutBlad(A, { format: f, bilder });
+    if (f === 'A3') return [{ w: 297, h: 420, format: 'A3', items: [{ t: 'group', tf: [F.skala, 0, 0, F.skala, 0, 0], clip: [0, 0, 210, 297], items: L.items }] }];
+    return [{ w: L.w, h: L.h, format: f, px: F.px || null, items: L.items }];
+  }
+
   const api = {
     PAL, TYPES, UNITS, FORMATS, DEFAULT_SPARR, DEFAULT_VARNING, MAX_BILDER, MAX_RUBRIK, RUBRIK_MIN,
+    BLAD_MIN, BLAD_MAX, BLAD_FORMAT, bladDefaults, analyzeBlad, previewBlad, layoutBlad, bladSidor, bladRader, itemsBox, pathD: cmdsToSvg,
     defaults, analyze, previewAnalysis, pages, svg, pdf, layoutSign, layoutLiggande, LIGG, RUBRIK_YTA_LIGG, bildGrupp, rubrikPlacering, rubrikNorm,
     parseKr, parseNum, fmtKr, fmtBig, fmtJmf, fmtBelopp, measure, fitSize, wrapFit, textCmds, esc, taBortVitBakgrund
   };
@@ -2021,6 +2492,12 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
   let activeCamp = null;
   let lastA = null;
   let busy = false;
+  // Reklamblad: bladets egna uppgifter och varorna. Varan som visas i formuläret (Vara, Pris, Extra) är
+  // blad.varor[blad.aktiv] – medan den visas ligger dess uppgifter i formuläret, bilder och valdProdukt.
+  let lage = 'skylt';
+  let blad = null;          // { typ, rubrik, galler, fot, format, aktiv, varor: [{ st, bilder, vald, touched }] }
+  let bladA = null;         // senaste kontrollen av bladet
+  let skyltMinne = null;    // skyltens formulär medan reklambladet visas (tillbaka utan att något försvinner)
 
   /* ---------- logga i toppen ---------- */
   (function drawBrand() {
@@ -2037,6 +2514,8 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     if (prev) URL.revokeObjectURL(prev);
     return URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
   }
+  const skyltTypBilder = {};
+  let bladTypBilder = null;
   (function buildTypes() {
     const box = $('#types');
     box.innerHTML = TYPE_ORDER.map(t => `<label class="type"><input type="radio" name="typ" value="${t}"><img alt="" data-t="${t}"><b>${TYPE_KORT[t]}</b></label>`).join('');
@@ -2046,7 +2525,8 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
         const st = Object.assign(E.defaults(), { typ: t, produkt: 'Produktnamn', undertext: 'gäller samtliga sorter', erbjudande: 'st', pris: '28', mangd: '275', enhet: 'g', ordPris: '39', lagsta30: '39' });
         const a = E.previewAnalysis(st, E.analyze(st));
         const pg = E.pages(st, a, ['A4'])[0];
-        box.querySelector(`img[data-t="${t}"]`).src = blobUrl(E.svg(pg));
+        skyltTypBilder[t] = blobUrl(E.svg(pg));
+        if (lage === 'skylt') box.querySelector(`img[data-t="${t}"]`).src = skyltTypBilder[t];
       }
     };
     (window.requestIdleCallback || (f => setTimeout(f, 30)))(run);
@@ -2124,6 +2604,7 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     return o;
   }
   function render() {
+    if (lage === 'blad') return renderBlad();
     state = readForm();
     updateVisibility(state);
     const a = E.analyze(state, analyzeOpts());
@@ -2140,7 +2621,7 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     previewUrl = blobUrl(svg, previewUrl);
     $('#preview').src = previewUrl;
     $('#mthumb').src = previewUrl;
-    for (const id of ['#preview', '#mthumb', '#obig']) $(id).classList.toggle('liggande', baraLigg);
+    for (const id of ['#preview', '#mthumb', '#obig']) { $(id).classList.remove('f-ig', 'f-story'); $(id).classList.toggle('liggande', baraLigg); }
     if (blandat) {
       previewUrl2 = blobUrl(E.svg(E.pages(state, pa, ['A4L'])[0]), previewUrl2);
       $('#preview2').src = previewUrl2;
@@ -2204,11 +2685,15 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
   let showAll = false;
   const touchedFields = {};
   function gotoField(f) {
-    const map = { bild: 'bildFil', format: 'f' };
+    const map = { bild: 'bildFil', format: 'f', varor: 'nyVara' };
     const el = $('#' + (map[f] || f)) || $(`input[name=${f}]`);
     if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => { try { el.focus({ preventScroll: true }); } catch (e) { } }, 300); }
   }
-  $('#checks').addEventListener('click', ev => { const b = ev.target.closest('[data-goto]'); if (b) gotoField(b.dataset.goto); });
+  $('#checks').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-goto]'); if (!b) return;
+    if (lage === 'blad' && b.dataset.vara !== undefined && +b.dataset.vara !== blad.aktiv) { sparaAktiv(); visaVara(+b.dataset.vara); showAll = true; render(); }
+    gotoField(b.dataset.goto);
+  });
 
   /* ---------- bild ---------- */
   async function processImage(src, removeWhite) {
@@ -2255,27 +2740,41 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
   const BILDFEL = 'Bilden gick inte att läsa. Prova en JPG- eller PNG-bild.';
   let bildVersion = 0;
   // Ersätter skyltens bilder med en bild (vald vara eller kampanj).
-  async function satBild(src, meta) {
-    const nr = ++bildVersion;
+  // Reklambladet: varan som bilden ska till (den som visas när bilden begärs)
+  const bildMal = () => (lage === 'blad' && blad ? blad.varor[blad.aktiv] : null);
+  async function satBild(src, meta, malIn) {
+    const nr = ++bildVersion, mal = malIn !== undefined ? malIn : bildMal();
+    if (mal) mal.bildNr = nr;
+    // en annan vara (eller bild) hann väljas under tiden – på bladet räknas det per vara
+    const aktuell = () => (mal ? mal.bildNr === nr && !!blad && blad.varor.includes(mal) : nr === bildVersion);
+    let ny;
     try {
       const b = await processImage(src, $('#bildVit').checked);
-      if (nr !== bildVersion) return;              // en annan vara hann väljas under tiden
-      bilder = [Object.assign({ bild: b, raw: src }, meta || {})];
-      $('.field-msg[data-for="bild"]').textContent = '';
+      if (!aktuell()) return;
+      ny = [Object.assign({ bild: b, raw: src }, meta || {})];
     } catch (e) {
-      if (nr !== bildVersion) return;
-      bilder = [];
-      $('.field-msg[data-for="bild"]').textContent = BILDFEL;
+      if (!aktuell()) return;
+      ny = null;
     }
+    if (mal && mal !== bildMal()) { mal.bilder = ny || []; render(); return; }
+    bilder = ny || [];
+    $('.field-msg[data-for="bild"]').textContent = ny ? '' : BILDFEL;
     ritaBilder(); render();
   }
   // Lägger till en bild sist i gruppen (egen bild eller en sort ur registret).
   async function laggTillBild(src, meta) {
-    if (bilder.length >= E.MAX_BILDER) { toast(`Högst ${E.MAX_BILDER} bilder på en skylt – ta bort en först.`); return false; }
-    const nr = bildVersion;
+    if (bilder.length >= E.MAX_BILDER) { toast(`Högst ${E.MAX_BILDER} bilder ${lage === 'blad' ? 'per vara' : 'på en skylt'} – ta bort en först.`); return false; }
+    const nr = bildVersion, mal = bildMal(), malNr = mal ? mal.bildNr : 0;
     try {
       const b = await processImage(src, $('#bildVit').checked);
-      if (nr !== bildVersion || bilder.length >= E.MAX_BILDER) return false;
+      if (mal) {
+        if (!blad.varor.includes(mal) || mal.bildNr !== malNr) return false;
+        if (mal !== bildMal()) {
+          if (mal.bilder.length >= E.MAX_BILDER) return false;
+          mal.bilder.push(Object.assign({ bild: b, raw: src }, meta || {})); render(); return true;
+        }
+      } else if (nr !== bildVersion) return false;
+      if (bilder.length >= E.MAX_BILDER) return false;
       bilder.push(Object.assign({ bild: b, raw: src }, meta || {}));
       $('.field-msg[data-for="bild"]').textContent = '';
     } catch (e) {
@@ -2285,7 +2784,7 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     ritaBilder(); render();
     return true;
   }
-  function tomBilder() { bilder = []; vantar = []; bildVersion++; ritaBilder(); }
+  function tomBilder() { bilder = []; vantar = []; bildVersion++; const m = bildMal(); if (m) m.bildNr = -bildVersion; ritaBilder(); }
   function ritaBilder() {
     const tiles = bilder.map((b, i) => {
       const namn = b.namn || (b.kalla === 'kampanj' ? 'Kampanjbild' : 'Egen bild');
@@ -2302,9 +2801,10 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     $('#bildFilBtn').hidden = fullt;
     $('#sortBtn').hidden = fullt || !bilder.length || !produkter.length;
     if ($('#sortBtn').hidden) visaSortSok(false);
-    $('#bildHint').textContent = fullt ? `Högst ${E.MAX_BILDER} bilder på en skylt. Tryck på en bild för att lägga den längst fram.`
-      : bilder.length > 1 ? 'Tryck på en bild för att lägga den längst fram – den är störst på skylten.'
-      : 'Flerköp eller flera smaker? Lägg till upp till tre sorter, så visas de tillsammans på skylten.';
+    const pa = lage === 'blad' ? 'i varans ruta' : 'på skylten';
+    $('#bildHint').textContent = fullt ? `Högst ${E.MAX_BILDER} bilder ${lage === 'blad' ? 'per vara' : 'på en skylt'}. Tryck på en bild för att lägga den längst fram.`
+      : bilder.length > 1 ? `Tryck på en bild för att lägga den längst fram – den är störst ${pa}.`
+      : `Flerköp eller flera smaker? Lägg till upp till tre sorter, så visas de tillsammans ${pa}.`;
   }
   $('#bildFil').addEventListener('change', ev => {
     const f = ev.target.files && ev.target.files[0];
@@ -2349,6 +2849,10 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
         hay, kompakt: hay.replace(/ /g, ''), hayA, kompaktA: hayA.replace(/ /g, ''), g14: ('00000000000000' + String(r[0])).slice(-14) };
     });
     $('#psokBox').hidden = !produkter.length;
+    if (lage === 'blad' && blad && !valdProdukt) {
+      const v = blad.varor[blad.aktiv];
+      if (v && v.vald) { valdProdukt = produkter.find(p => p.ean === v.vald.ean) || null; visaVald(); }
+    }
     ritaBilder();
     visaRekpris();
     if (CFG.mode === 'demo' && produkter.length) $('#psokHint').textContent = `Provversionen har ${produkter.length} exempelvaror – prova nocco, marabou eller snickers. I den riktiga appen söker butiken i hela produktregistret.`;
@@ -2505,12 +3009,22 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     return new Promise(ok => setTimeout(() => ok(href || null), 120));
   }
   function hamtaProduktBild(p) {
+    const mal = bildMal();
     hamtaBildSrc(p).then(src => {
+      if (mal && mal !== bildMal()) {    // reklambladet: man har bytt vara – bilden hamnar ändå på rätt vara
+        if (!blad.varor.includes(mal) || !mal.vald || mal.vald.ean !== p.ean) return;
+        mal.vald.bildLage = src ? 'ok' : 'saknas';
+        if (src) satBild(src, { namn: p.namn, ean: p.ean, kalla: 'register' }, mal); else render();
+        return;
+      }
       if (valdProdukt !== p) return;  // användaren har hunnit välja en annan vara
       if (src) { satBild(src, { namn: p.namn, ean: p.ean, kalla: 'register' }); bildLage = 'ok'; }
       else bildLage = 'saknas';
       visaVald();
-    }, () => { if (valdProdukt === p) { bildLage = 'fel'; visaVald(); } });
+    }, () => {
+      if (mal && mal !== bildMal()) { if (mal.vald && mal.vald.ean === p.ean) mal.vald.bildLage = 'fel'; return; }
+      if (valdProdukt === p) { bildLage = 'fel'; visaVald(); }
+    });
   }
   let blurTimer = null;
   $('#psok').addEventListener('input', () => { clearTimeout(blurTimer); visaTraffar(); });
@@ -2548,7 +3062,8 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     vantar = vantar.filter(x => x !== v);
     if (!kvar) return;
     if (!src) { ritaBilder(); toast(`${p.namn} har ingen bild i registret – lägg till en egen bild om du vill.`); return; }
-    if (await laggTillBild(src, { namn: p.namn, ean: p.ean, kalla: 'register' })) utokaSpann(p);
+    const mal = bildMal();
+    if (await laggTillBild(src, { namn: p.namn, ean: p.ean, kalla: 'register' }) && mal === bildMal()) utokaSpann(p);
   }
   // Sorter i olika storlekar: jämförpriset ska täcka alla, så spannet utökas (t.ex. 225–275 g).
   const talText = v => String(Math.round(v * 1000) / 1000).replace('.', ',');
@@ -2645,9 +3160,10 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
   $('#campList').addEventListener('click', ev => {
     const b = ev.target.closest('.camp'); if (!b) return;
     applyCampaign(config.kampanjer[+b.dataset.i]);
-    $$('.camp').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    if (lage !== 'blad') $$('.camp').forEach(x => x.setAttribute('aria-pressed', String(x === b)));   // på bladet blir kampanjen en vara
   });
   function applyCampaign(k) {
+    if (lage === 'blad') return kampanjTillBlad(k);
     activeCamp = k;
     const st = Object.assign(E.defaults(), {
       typ: k.typ || 'battre', produkt: k.produkt || '', undertext: k.undertext || '',
@@ -2679,8 +3195,14 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     const bytes = await E.pdf(pages, { title: `${E.TYPES[state.typ].namn} ${state.produkt}` });
     return { bytes, a };
   }
-  function toast(msg, ms) {
+  function toast(msg, ms, knapp) {
     const t = $('#toast'); t.textContent = msg; t.hidden = false;
+    if (knapp) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'toastbtn'; b.textContent = knapp.text;
+      b.addEventListener('click', () => { t.hidden = true; knapp.fn(); });
+      t.append(' ', b);
+    }
     clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, ms || 5200);
   }
   function blockIfErrors() {
@@ -2694,6 +3216,7 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     return false;
   }
   async function onDownload(ev) {
+    if (lage === 'blad') return onDownloadBlad(ev);
     if (busy) return;
     if (blockIfErrors()) return;
     const btn = ev.currentTarget; busy = true; btn.classList.add('busy');
@@ -2746,6 +3269,515 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     try { server.logga(logRow(a, hur)).catch(() => { }); } catch (e) { }
   }
 
+  /* ---------- reklamblad: 2–9 varor på samma blad ----------
+     Bladets typ och text högst upp delar fält med skylten; Gäller, Text längst ned och formatet är bladets egna.
+     Varorna ändras en i taget i samma formulär som skylten (Vara, Pris, Extra). Bladet sparas i webbläsaren
+     (skylt24.blad) med registrets bilder som streckkoder, så att de hämtas igen när sidan laddas om. */
+  const VARA_TEXT = ['produkt', 'undertext', 'mangd', 'mangdMax', 'antal', 'pris', 'villkorBelopp', 'ordPris', 'lagsta30', 'maxPerKund'];
+  function readVara() {
+    const st = {};
+    for (const k of VARA_TEXT) st[k] = $('#' + k).value;
+    for (const k of BOOL) st[k] = $('#' + k).checked;
+    st.enhet = ($('input[name=enhet]:checked') || {}).value || 'g';
+    st.erbjudande = ($('input[name=erbjudande]:checked') || {}).value || 'st';
+    return st;
+  }
+  function writeVara(st) {
+    for (const k of VARA_TEXT) $('#' + k).value = st[k] == null ? '' : st[k];
+    for (const k of BOOL) $('#' + k).checked = !!st[k];
+    const set = (name, v) => { const el = $(`input[name=${name}][value="${v}"]`); if (el) el.checked = true; };
+    set('enhet', st.enhet || 'g'); set('erbjudande', st.erbjudande || 'st');
+  }
+  function nyVaraSt() {
+    const d = E.defaults(), st = {};
+    for (const k of VARA_TEXT) st[k] = d[k] == null ? '' : d[k];
+    for (const k of BOOL) st[k] = !!d[k];
+    st.enhet = 'g'; st.erbjudande = 'st';
+    return st;
+  }
+  const nyVara = st => ({ st: st || nyVaraSt(), bilder: [], vald: null, touched: {} });
+  const arTom = v => !String(v.st.produkt || '').trim() && !String(v.st.pris || '').trim() && !v.bilder.length;
+  function varaNamn(i) {
+    const v = blad.varor[i], n = v ? String(v.st.produkt || '').trim() : '';
+    return `Vara ${i + 1}${n ? ` (${n})` : ''}`;
+  }
+
+  // formuläret → den visade varan
+  function sparaAktiv() {
+    if (lage !== 'blad' || !blad || !blad.varor[blad.aktiv]) return;
+    const v = blad.varor[blad.aktiv];
+    v.st = readVara();
+    v.bilder = bilder.slice();
+    v.vald = valdProdukt ? { ean: valdProdukt.ean, helt: valdHelt, auto: autoUndertext, bildLage } : null;
+    v.touched = Object.assign({}, touchedFields);
+  }
+  // en vara → formuläret
+  function visaVara(i) {
+    const v = blad.varor[i];
+    blad.aktiv = i;
+    writeVara(v.st);
+    bilder = v.bilder.slice(); vantar = [];
+    valdProdukt = v.vald ? (produkter.find(p => p.ean === v.vald.ean) || null) : null;
+    valdHelt = !!(v.vald && v.vald.helt);
+    autoUndertext = v.vald ? v.vald.auto || '' : '';
+    bildLage = v.vald ? v.vald.bildLage || '' : '';
+    for (const k in touchedFields) delete touchedFields[k];
+    Object.assign(touchedFields, v.touched || {});
+    $('#psok').value = ''; stangLista(); visaSortSok(false);
+    visaVald(); ritaBilder();
+  }
+  function bladData() {
+    return {
+      typ: blad.typ, rubrik: blad.rubrik, galler: blad.galler, fot: blad.fot, format: blad.format,
+      varor: blad.varor.map(v => Object.assign({}, v.st, { bilder: v.bilder.map(b => b.bild) }))
+    };
+  }
+  function lasBlad() {
+    blad.typ = ($('input[name=typ]:checked') || {}).value || 'battre';
+    blad.rubrik = $('#rubrik').value;
+    blad.galler = $('#bladGaller').value;
+    blad.fot = $('#bladFot').value;
+    blad.format = ($('input[name=bladformat]:checked') || {}).value || 'A4';
+    sparaAktiv();
+  }
+  const FORMAT_KLASS = { IG: 'f-ig', STORY: 'f-story', SKARM: 'f-story' };
+  function renderBlad() {
+    lasBlad();
+    const v = blad.varor[blad.aktiv];
+    state = Object.assign(E.defaults(), v.st, { typ: blad.typ, bubbla: 'ingen', format: [] });
+    updateVisibility(state);
+    const data = bladData();
+    const A = E.analyzeBlad(data, analyzeOpts());
+    bladA = A; lastA = null;
+    visaRubrik(A);
+    const pg = E.bladSidor(data, E.previewBlad(data, A), blad.format)[0];
+    previewUrl = blobUrl(E.svg(pg), previewUrl);
+    $('#preview').src = previewUrl;
+    $('#mthumb').src = previewUrl;
+    const fk = FORMAT_KLASS[blad.format];
+    for (const id of ['#preview', '#mthumb', '#obig']) { const el = $(id); el.classList.remove('liggande', 'f-ig', 'f-story'); if (fk) el.classList.add(fk); }
+    if (previewUrl2) { URL.revokeObjectURL(previewUrl2); previewUrl2 = null; }
+    blandat = false; $('#preview2').hidden = true;
+    if (!$('#overlay').hidden) fyllOverlay();
+    const F = E.BLAD_FORMAT[blad.format], n = blad.varor.length;
+    $('#cap').textContent = F.px ? F.beskr.charAt(0).toUpperCase() + F.beskr.slice(1)
+      : `PDF:en innehåller: reklamblad ${F.namn} med ${n === 1 ? '1 vara' : n + ' varor'}`;
+    $('#utskriftTips').hidden = !!F.px;
+    renderChecksBlad(A);
+    ritaVarlista(A);
+    visaRekpris();
+    dlText();
+    sparaBlad();
+  }
+  function renderChecksBlad(A) {
+    $$('.field-msg').forEach(p => { p.textContent = ''; });
+    $$('.field-warn').forEach(p => { p.textContent = ''; });
+    $$('.invalid').forEach(el => el.classList.remove('invalid'));
+    const i0 = blad.aktiv, touched = new Set(Object.keys(touchedFields));
+    const BLADFALT = ['rubrik', 'bladGaller', 'bladFot'];
+    for (const w of A.warnings) if (w.vara === undefined || w.vara === i0) { const el = $(`.field-warn[data-for="${w.field}"]`); if (el && !el.textContent) el.textContent = w.msg; }
+    const items = [];
+    for (const e of A.errors.filter(e => e.vara === undefined || e.vara === i0)) {
+      const msgEl = $(`.field-msg[data-for="${e.field}"]`);
+      if (msgEl && (touched.has(e.field) || showAll || BLADFALT.includes(e.field))) { msgEl.textContent = e.msg; const inp = $('#' + e.field); if (inp) inp.classList.add('invalid'); }
+      const pre = e.vara === undefined ? '' : varaNamn(e.vara) + ': ';
+      items.push(`<li class="err"><i>×</i><span><button type="button" data-goto="${e.field}"${e.vara === undefined ? '' : ` data-vara="${e.vara}"`}>${E.esc(pre + e.msg)}</button></span></li>`);
+    }
+    // de andra varorna: en rad per vara med fel
+    blad.varor.forEach((v, i) => {
+      const a = A.varor[i];
+      if (i === i0 || !a || !a.errors.length) return;
+      const n = a.errors.length;
+      items.push(`<li class="err"><i>×</i><span><button type="button" data-vara="${i}" data-goto="${a.errors[0].field}">${E.esc(varaNamn(i))}: ${n === 1 ? '1 sak kvar' : n + ' saker kvar'}</button></span></li>`);
+    });
+    for (const w of A.warnings) {
+      if (w.vara !== undefined && w.vara !== i0 && w.soft) continue;
+      items.push(`<li class="warn"><i>!</i><span>${E.esc((w.vara === undefined ? '' : varaNamn(w.vara) + ': ') + w.msg)}</span></li>`);
+    }
+    if (pantVarning()) items.push(`<li class="warn"><i>!</i><span><button type="button" data-goto="pant">Kontrollera pant: ${E.esc(valdProdukt.namn)} är en dryck. Burk och plastflaska har pant – kryssa då i ”+ pant”.</button></span></li>`);
+    const F = E.BLAD_FORMAT[blad.format];
+    if (F.px && blad.varor.length > 6) items.push('<li class="warn"><i>!</i><span>I mobilen blir texten liten med fler än 6 varor på bilden. Dela gärna upp varorna på två bilder.</span></li>');
+    for (const c of A.checks) items.push(`<li class="ok"><i>✓</i><span>${E.esc(c.msg)}</span></li>`);
+    $('#checks').innerHTML = items.join('');
+    const n = A.errors.length;
+    $('#status').innerHTML = n ? `<span class="pill err">${n === 1 ? '1 sak kvar' : n + ' saker kvar'}</span><span>innan bladet är klart</span>`
+      : `<span class="pill ok">✓ Klar</span><span>${F.px ? 'Bilden är redo att laddas ner' : 'Bladet är redo att skrivas ut'}</span>`;
+    $('#mtext').innerHTML = n ? `<b>${n === 1 ? '1 sak kvar' : n + ' saker kvar'}</b>Tryck på bladet för att se det större.` : `<b>${F.px ? 'Klar att ladda ner' : 'Klar att skriva ut'}</b>Reklamblad ${E.esc(F.namn)}`;
+    $('#dl').disabled = $('#mdl').disabled = false;
+    $('#dl').classList.toggle('is-blocked', !!n); $('#mdl').classList.toggle('is-blocked', !!n);
+  }
+  function ritaVarlista(A) {
+    const n = blad.varor.length;
+    $('#varlista').innerHTML = blad.varor.map((v, i) => {
+      const a = A.varor[i], d = a ? a.d : {}, namn = String(v.st.produkt || '').trim() || 'Ny vara';
+      const pris = d.bigText ? `${d.prefix ? d.prefix + ' ' : ''}${d.bigText}${d.suffix || ''}` : 'Inget pris än';
+      const fel = a ? a.errors.length : 0;
+      const status = fel ? `<span class="vfel">${fel === 1 ? '1 sak kvar' : fel + ' saker kvar'}</span>` : '<span class="vok">✓ Klar</span>';
+      const bild = v.bilder[0] ? `<img class="vthumb" src="${v.bilder[0].bild.href}" alt="">` : '<span class="vthumb"></span>';
+      const akt = i === blad.aktiv;
+      return `<li class="vrad${akt ? ' aktiv' : ''}"><button type="button" class="vval" data-i="${i}"${akt ? ' aria-current="true"' : ''} aria-label="Vara ${i + 1}: ${E.esc(namn)}${akt ? ' (visas)' : ' – visa och ändra'}">` +
+        `<span class="vnr">${i + 1}</span>${bild}<span class="vtext"><b>${E.esc(namn)}</b><span>${E.esc(pris)} · ${status}</span></span></button>` +
+        `<span class="vknappar"><button type="button" class="vflytt" data-i="${i}" data-d="-1" aria-label="Flytta ${E.esc(namn)} uppåt" title="Flytta uppåt"${i === 0 ? ' disabled' : ''}>↑</button>` +
+        `<button type="button" class="vflytt" data-i="${i}" data-d="1" aria-label="Flytta ${E.esc(namn)} nedåt" title="Flytta nedåt"${i === n - 1 ? ' disabled' : ''}>↓</button>` +
+        `<button type="button" class="vbort" data-i="${i}" aria-label="Ta bort ${E.esc(namn)}" title="Ta bort">×</button></span></li>`;
+    }).join('');
+    $('#nyVara').hidden = n >= E.BLAD_MAX;
+    $('#varorAntal').textContent = `${n} av högst ${E.BLAD_MAX}`;
+    $('#varaNr').textContent = `vara ${blad.aktiv + 1} av ${n}`;
+    $('#varorHint').textContent = n >= E.BLAD_MAX ? `Bladet är fullt (${E.BLAD_MAX} varor). Tryck på en vara för att ändra den.` : 'Tryck på en vara för att ändra den. Den första varan får störst plats.';
+  }
+  function bytVara(i) {
+    if (!blad || i < 0 || i >= blad.varor.length) return;
+    if (i !== blad.aktiv) { sparaAktiv(); visaVara(i); }
+    render();
+    const steg = $('#s2').closest('.step');
+    if (steg.getBoundingClientRect().top > window.innerHeight * 0.7) steg.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function laggTillVara(st, tyst) {
+    if (blad.varor.length >= E.BLAD_MAX) { toast(`Högst ${E.BLAD_MAX} varor på ett reklamblad.`); return null; }
+    sparaAktiv();
+    blad.varor.push(nyVara(st));
+    visaVara(blad.varor.length - 1);
+    render();
+    if (!tyst) {
+      $('#s2').closest('.step').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const falt = !$('#psokBox').hidden ? $('#psok') : $('#produkt');
+      setTimeout(() => { try { falt.focus({ preventScroll: true }); } catch (e) { } }, 350);
+    }
+    return blad.varor[blad.varor.length - 1];
+  }
+  function flyttaVara(i, d) {
+    const j = i + d;
+    if (j < 0 || j >= blad.varor.length) return;
+    sparaAktiv();
+    const aktiv = blad.varor[blad.aktiv];
+    const t = blad.varor[i]; blad.varor[i] = blad.varor[j]; blad.varor[j] = t;
+    blad.aktiv = blad.varor.indexOf(aktiv);
+    render();
+    const knapp = $(`.vflytt[data-i="${j}"][data-d="${d}"]`);
+    const mal = knapp && !knapp.disabled ? knapp : $(`.vval[data-i="${j}"]`);
+    if (mal) mal.focus();
+  }
+  function taBortVara(i) {
+    sparaAktiv();
+    const [bort] = blad.varor.splice(i, 1);
+    const namn = String(bort.st.produkt || '').trim() || `Vara ${i + 1}`;
+    if (!blad.varor.length) blad.varor.push(nyVara());
+    if (i === blad.aktiv) visaVara(Math.min(i, blad.varor.length - 1));
+    else if (i < blad.aktiv) blad.aktiv--;
+    render();
+    if (arTom(bort)) return;
+    toast(`${namn} togs bort från bladet.`, 7000, { text: 'Ångra', fn: () => {
+      sparaAktiv();
+      if (blad.varor.length === 1 && arTom(blad.varor[0])) blad.varor = [];
+      if (blad.varor.length >= E.BLAD_MAX) return;
+      blad.varor.splice(Math.min(i, blad.varor.length), 0, bort);
+      visaVara(blad.varor.indexOf(bort)); render();
+    } });
+  }
+  // Kedjans kampanj på bladet: fyller den visade varan om den är tom, annars en ny vara. Bladets typ gäller.
+  function kampanjTillBlad(k) {
+    sparaAktiv();
+    if (!arTom(blad.varor[blad.aktiv]) && !laggTillVara(null, true)) return;
+    const mal = blad.varor[blad.aktiv];
+    writeVara(Object.assign(nyVaraSt(), {
+      produkt: k.produkt || '', undertext: k.undertext || '', erbjudande: k.erbjudande || 'st', antal: k.antal || '2', pris: k.pris || '',
+      mangd: k.mangd || '', mangdMax: k.mangdMax || '', flerStorlekar: !!k.mangdMax, enhet: k.enhet || 'g', pant: !!k.pant,
+      maxPerKund: k.maxPerKund || '', ordPris: k.ordPris || '', lagsta30: k.lagsta30 || '', lagstaSammaSomOrd: !!k.lagstaSammaSomOrd
+    }));
+    valdProdukt = null; valdHelt = false; autoUndertext = ''; $('#psokVald').hidden = true;
+    tomBilder();
+    if (k.bildHref) satBild(k.bildHref, { kalla: 'kampanj' });
+    else if (k.bildId && SERVER) server.kampanjBild(k.id).then(r => { if (r && r.b64 && blad.varor.includes(mal)) satBild(`data:${r.mime};base64,${r.b64}`, { kalla: 'kampanj' }, mal); }, () => { });
+    render();
+    toast(`${k.namn || k.produkt} ligger nu på bladet som vara ${blad.aktiv + 1}.${k.pris ? '' : ' Fyll i ditt pris.'}`);
+    if (!k.pris) setTimeout(() => { try { $('#pris').focus(); } catch (e) { } }, 60);
+  }
+  let tomBladTimer = null;
+  function tomBlad() {
+    const knapp = $('#reset');
+    if (!knapp.dataset.bekrafta) {
+      knapp.dataset.bekrafta = '1'; knapp.textContent = 'Tryck igen för att tömma bladet';
+      clearTimeout(tomBladTimer);
+      tomBladTimer = setTimeout(() => { delete knapp.dataset.bekrafta; knapp.textContent = 'Töm bladet'; }, 4000);
+      return;
+    }
+    clearTimeout(tomBladTimer); delete knapp.dataset.bekrafta; knapp.textContent = 'Töm bladet';
+    blad.varor = [nyVara()]; blad.aktiv = 0;
+    $('#bladGaller').value = '';
+    $('#rubrik').value = (E.TYPES[blad.typ] || E.TYPES.battre).namn;
+    visaVara(0); showAll = false; render();
+  }
+
+  // spara i webbläsaren: registrets bilder som streckkoder (hämtas igen), egna bilder ryms inte
+  function sparaBlad() {
+    ls.set('blad', {
+      typ: blad.typ, rubrik: blad.rubrik, galler: blad.galler, fot: blad.fot, format: blad.format, aktiv: blad.aktiv,
+      varor: blad.varor.map(v => ({
+        st: v.st, vald: v.vald,
+        bilder: v.bilder.filter(b => b.kalla === 'register' && b.ean).map(b => ({ ean: b.ean, namn: b.namn || '' })),
+        egna: v.bilder.filter(b => !(b.kalla === 'register' && b.ean)).length
+      }))
+    });
+  }
+  function laddaBlad() {
+    const s = ls.get('blad');
+    const b = { typ: 'battre', rubrik: '', galler: '', fot: '', format: 'A4', aktiv: 0, varor: [] };
+    let egna = 0;
+    if (s && Array.isArray(s.varor)) {
+      b.typ = E.TYPES[s.typ] ? s.typ : 'battre';
+      b.rubrik = String(s.rubrik || ''); b.galler = String(s.galler || ''); b.fot = String(s.fot || '');
+      b.format = E.BLAD_FORMAT[s.format] ? s.format : 'A4';
+      b.varor = s.varor.slice(0, E.BLAD_MAX).map(v => Object.assign(nyVara(Object.assign(nyVaraSt(), v && v.st || {})), { vald: v && v.vald || null, hamta: Array.isArray(v && v.bilder) ? v.bilder : [] }));
+      b.aktiv = Math.min(Math.max(0, s.aktiv | 0), Math.max(0, b.varor.length - 1));
+      egna = s.varor.reduce((n, v) => n + ((v && v.egna) || 0), 0);
+    } else {
+      // första gången: samma typ som skylten
+      const t = ($('input[name=typ]:checked') || {}).value;
+      if (E.TYPES[t]) b.typ = t;
+    }
+    if (!b.varor.length) b.varor.push(nyVara());
+    b.egna = egna;
+    return b;
+  }
+  // registrets bilder hämtas igen efter omladdning, en vara i taget i rätt ordning
+  function hamtaBladBilder() {
+    for (const v of blad.varor) {
+      const lista = v.hamta || [];
+      delete v.hamta;
+      if (!lista.length) continue;
+      (async () => {
+        for (const h of lista) {
+          try {
+            const src = await hamtaBildSrc({ ean: h.ean });
+            if (!src || !blad.varor.includes(v)) continue;
+            const b = await processImage(src, $('#bildVit').checked);
+            const ny = { bild: b, raw: src, namn: h.namn, ean: h.ean, kalla: 'register' };
+            if (v === bildMal()) { if (bilder.length < E.MAX_BILDER) { bilder.push(ny); ritaBilder(); } }
+            else if (v.bilder.length < E.MAX_BILDER) v.bilder.push(ny);
+            render();
+          } catch (e) { /* bilden går att lägga till igen */ }
+        }
+      })();
+    }
+  }
+
+  // skylt ⇄ reklamblad
+  function satLage(ny) {
+    if (ny === lage) return;
+    if (ny === 'blad') {
+      skyltMinne = { st: readForm(), bilder: bilder.slice(), valdProdukt, valdHelt, autoUndertext, bildLage, activeCamp, touched: Object.assign({}, touchedFields) };
+      let nyttBlad = false;
+      if (!blad) { blad = laddaBlad(); nyttBlad = true; }
+      lage = 'blad';
+      const t = $(`input[name=typ][value="${blad.typ}"]`); if (t) t.checked = true;
+      $('#rubrik').value = String(blad.rubrik || '').trim() ? blad.rubrik : E.TYPES[blad.typ].namn;
+      $('#bladGaller').value = blad.galler; $('#bladFot').value = blad.fot;
+      const f = $(`input[name=bladformat][value="${blad.format}"]`); if (f) f.checked = true;
+      activeCamp = null; $$('.camp').forEach(x => x.setAttribute('aria-pressed', 'false'));
+      visaVara(blad.aktiv);
+      if (nyttBlad) {
+        hamtaBladBilder();
+        if (blad.egna) toast('Egna bilder sparas inte när sidan laddas om – lägg till dem igen.');
+      }
+    } else {
+      sparaAktiv();
+      lage = 'skylt';
+      const m = skyltMinne;
+      if (m) {
+        writeForm(m.st);
+        bilder = m.bilder; vantar = []; valdProdukt = m.valdProdukt; valdHelt = m.valdHelt; autoUndertext = m.autoUndertext; bildLage = m.bildLage; activeCamp = m.activeCamp;
+        for (const k in touchedFields) delete touchedFields[k];
+        Object.assign(touchedFields, m.touched);
+      } else {
+        const draft = ls.get('utkast'), fmt = ls.get('format');
+        writeForm(Object.assign(E.defaults(), draft && draft.typ ? draft : { typ: 'battre', erbjudande: 'st' }, { format: fmt || (draft && draft.format) || ['A4'] }));
+        bilder = []; vantar = []; valdProdukt = null; valdHelt = false; autoUndertext = ''; bildLage = ''; activeCamp = null;
+        for (const k in touchedFields) delete touchedFields[k];
+      }
+      $$('.camp').forEach((x, i) => x.setAttribute('aria-pressed', String(!!activeCamp && config.kampanjer[i] === activeCamp)));
+      $('#psok').value = ''; stangLista(); visaSortSok(false);
+      visaVald(); ritaBilder();
+    }
+    ls.set('lage', lage);
+    showAll = false;
+    visaLage();
+    render();
+  }
+  function visaLage() {
+    const B = lage === 'blad';
+    $$('.lagebtn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lage === lage)));
+    $('#s1').textContent = B ? 'Reklamblad' : 'Skylt';
+    $('#brandText').textContent = B ? 'Lägg in varorna och priserna – bladet blir klart för utskrift, sociala medier och butikens skärmar.'
+      : 'Välj skylt, fyll i varan och priset – skylten blir klar för utskrift.';
+    $('#bladFalt').hidden = !B; $('#varorStep').hidden = !B; $('#varaNr').hidden = !B;
+    $('#bubblaField').hidden = B; $('#gallerField').hidden = B;
+    $('#skyltFormat').hidden = B; $('#skyltFormatHint').hidden = B;
+    $('#bladFormat').hidden = !B; $('#bladFormatHint').hidden = !B;
+    $('#rubrikHint').textContent = B ? 'Ändra texten om du vill, t.ex. till VECKANS KLIPP! Reglerna följer bladets typ, inte texten.'
+      : 'Ändra texten om du vill, t.ex. till HELGPRIS! Reglerna följer skylttypen, inte texten.';
+    $('#types').setAttribute('aria-label', B ? 'Reklambladets typ' : 'Skylttyp');
+    $('#sankRubrik').textContent = `Prisjämförelse – krävs när ${B ? 'bladet' : 'skylten'} säger att priset är sänkt`;
+    $('#sankLag').textContent = `Enligt prisinformationslagen ska ${B ? 'ett reklamblad' : 'en skylt'} som visar sänkt pris också visa det lägsta pris varan haft de senaste 30 dagarna – och det sänkta priset ska jämföras med det.`;
+    $('#noSankHint').textContent = B ? 'Bladet visar inget ordinarie pris, eftersom det inte säger att priserna är sänkta.' : 'Den här skylten visar inget ordinarie pris, eftersom den inte säger att priset är sänkt.';
+    $('#bsokHint').textContent = B ? 'Bara bilden läggs till – varans namn och pris ändras inte.' : 'Bara bilden läggs till – namn och pris på skylten ändras inte.';
+    $('#formatUnder').textContent = B ? 'välj ett' : 'välj ett eller flera';
+    $('#utskriftTips').hidden = false;
+    if (CFG.mode !== 'demo' && (config.kampanjer || []).length) $('#campHint').textContent = B ? 'Välj en kampanj så läggs varan in på bladet. Du anger bara ditt eget pris.' : 'Välj en kampanj så fylls varan i. Du anger bara ditt eget pris.';
+    let n = 0;
+    $$('#f .step').forEach(sec => { if (!sec.hidden) sec.querySelector('.step-h .n').textContent = ++n; });
+    const r = $('#reset'); delete r.dataset.bekrafta; r.textContent = B ? 'Töm bladet' : 'Töm formuläret';
+    visaTypBilder();
+    dlText();
+  }
+  function visaTypBilder() {
+    if (lage === 'blad' && !bladTypBilder) {
+      bladTypBilder = {};
+      const vara = { produkt: 'Produktnamn', undertext: '275 g', erbjudande: 'st', pris: '28', mangd: '275', enhet: 'g', ordPris: '39', lagsta30: '39' };
+      for (const t of TYPE_ORDER) {
+        const data = { typ: t, rubrik: '', galler: '', fot: '', varor: [vara, vara, vara, vara] };
+        const A = E.analyzeBlad(data);
+        bladTypBilder[t] = blobUrl(E.svg(E.bladSidor(data, A, 'A4')[0]));
+      }
+    }
+    for (const t of TYPE_ORDER) {
+      const src = lage === 'blad' ? bladTypBilder[t] : skyltTypBilder[t];
+      const img = $(`#types img[data-t="${t}"]`);
+      if (src && img) img.src = src;
+    }
+  }
+  function dlText() {
+    const t = lage === 'blad' && blad && E.BLAD_FORMAT[blad.format].px ? 'Ladda ner bild' : 'Ladda ner PDF';
+    $('#dl').textContent = t; $('#mdl').textContent = t;
+  }
+  $$('.lagebtn').forEach(b => b.addEventListener('click', () => satLage(b.dataset.lage)));
+  $('#varlista').addEventListener('click', ev => {
+    const val = ev.target.closest('.vval'), flytt = ev.target.closest('.vflytt'), bort = ev.target.closest('.vbort');
+    if (val) bytVara(+val.dataset.i);
+    else if (flytt && !flytt.disabled) flyttaVara(+flytt.dataset.i, +flytt.dataset.d);
+    else if (bort) taBortVara(+bort.dataset.i);
+  });
+  $('#nyVara').addEventListener('click', () => laggTillVara());
+
+  // nedladdning: PDF (A4, A3) eller bild (digitala format)
+  function bladFilnamn(ext) {
+    return `24SJU-reklamblad-${slug(TYPE_LABEL[blad.typ])}-${slug(E.BLAD_FORMAT[blad.format].namn).toLowerCase()}.${ext}`;
+  }
+  // Produktbilderna i den upplösning bladet behöver – rutorna är små, så PDF:en blir mindre och går fortare.
+  function nedskalad(bild, maxPx) {
+    if (!bild || !bild.rgba || Math.max(bild.iw, bild.ih) <= maxPx) return bild;
+    const s = maxPx / Math.max(bild.iw, bild.ih), w = Math.max(1, Math.round(bild.iw * s)), h = Math.max(1, Math.round(bild.ih * s));
+    const src = document.createElement('canvas'); src.width = bild.iw; src.height = bild.ih;
+    src.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(bild.rgba), bild.iw, bild.ih), 0, 0);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    x.drawImage(src, 0, 0, w, h);
+    return { iw: w, ih: h, rgba: x.getImageData(0, 0, w, h).data, href: bild.href };
+  }
+  // Bilden ritas direkt på en canvas ur samma ritlista som PDF:en och förhandsvisningen (banor, bilder, grupper).
+  async function ritaPng(pg) {
+    const [pw, ph] = pg.px;
+    const cv = document.createElement('canvas'); cv.width = pw; cv.height = ph;
+    const ctx = cv.getContext('2d');
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.setTransform(pw / pg.w, 0, 0, ph / pg.h, 0, 0);
+    const kanvas = new Map();
+    const bildCanvas = img => {
+      if (!kanvas.has(img)) {
+        const c = document.createElement('canvas'); c.width = img.iw; c.height = img.ih;
+        c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(img.rgba), img.iw, img.ih), 0, 0);
+        kanvas.set(img, c);
+      }
+      return kanvas.get(img);
+    };
+    const rita = items => {
+      for (const it of items) {
+        if (it.t === 'path') {
+          if (!it.cmds.length) continue;
+          const p = new Path2D(E.pathD(it.cmds));
+          ctx.save();
+          if (it.stroke) { ctx.strokeStyle = it.stroke; ctx.lineWidth = it.sw; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke(p); }
+          else { if (it.op !== undefined) ctx.globalAlpha = it.op; ctx.fillStyle = it.fill; ctx.fill(p, it.rule === 'evenodd' ? 'evenodd' : 'nonzero'); }
+          ctx.restore();
+        } else if (it.t === 'image') {
+          if (it.img && it.img.rgba) ctx.drawImage(bildCanvas(it.img), it.x, it.y, it.w, it.h);
+        } else if (it.t === 'group') {
+          ctx.save();
+          const m = it.tf; ctx.transform(m[0], m[1], m[2], m[3], m[4], m[5]);
+          if (it.clip) { ctx.beginPath(); ctx.rect(it.clip[0], it.clip[1], it.clip[2], it.clip[3]); ctx.clip(); }
+          rita(it.items);
+          ctx.restore();
+        }
+      }
+    };
+    rita(pg.items);
+    return new Promise((ok, fel) => cv.toBlob(b => (b ? ok(b) : fel(new Error('Bilden kunde inte skapas'))), 'image/png'));
+  }
+  async function sparaBlob(blob, name, klar) {
+    if (ENV.artifact) {
+      const dl = await window.claude.use('downloads');
+      if (!dl) { toast('Den här vyn kan inte spara filer. Öppna appen i webbläsaren för att ladda ner.'); return false; }
+      try { await dl.save({ filename: name, data: blob }); toast(klar); return true; }
+      catch (e) { if (e && e.code === 'declined') return false; toast(e && e.code === 'rate_limited' ? 'Vänta lite och försök igen.' : 'Filen kunde inte sparas här.'); return false; }
+    }
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = name; link.target = '_self'; link.rel = 'noopener';
+    document.body.appendChild(link); link.click();
+    setTimeout(() => { URL.revokeObjectURL(url); link.remove(); }, 60000);
+    toast(klar);
+    return true;
+  }
+  async function onDownloadBlad(ev) {
+    if (busy) return;
+    render();
+    const A = bladA;
+    if (!A || !A.ok) {
+      showAll = true;
+      const e = A.errors[0];
+      if (e.vara !== undefined && e.vara !== blad.aktiv) { sparaAktiv(); visaVara(e.vara); render(); }
+      else renderChecksBlad(A);
+      gotoField(e.field);
+      toast(A.errors.length === 1 ? 'En sak saknas – se markeringen.' : `${A.errors.length} saker saknas – se markeringarna.`);
+      return;
+    }
+    const btn = ev.currentTarget; busy = true; btn.classList.add('busy');
+    try {
+      const data = bladData(), F = E.BLAD_FORMAT[blad.format];
+      let blob, name, klar;
+      if (F.px) {
+        blob = await ritaPng(E.bladSidor(data, A, blad.format)[0]);
+        name = bladFilnamn('png');
+        klar = `Bilden laddas ner (${F.px[0]} × ${F.px[1]} px).`;
+      } else {
+        const max = blad.format === 'A3' ? 1300 : 950;
+        const d2 = Object.assign({}, data, { varor: data.varor.map(v => Object.assign({}, v, { bilder: v.bilder.map(b => nedskalad(b, max)) })) });
+        blob = new Blob([await E.pdf(E.bladSidor(d2, A, blad.format), { title: `Reklamblad ${E.TYPES[blad.typ].namn}` })], { type: 'application/pdf' });
+        name = bladFilnamn('pdf');
+        klar = blad.format === 'A3' ? 'PDF:en laddas ner. Skriv ut i 100 % storlek på A3-papper.' : 'PDF:en laddas ner. Skriv ut i 100 % storlek på A4.';
+      }
+      if (await sparaBlob(blob, name, klar)) logBlad(A, 'nedladdad');
+    } catch (e) {
+      console.error(e); toast('Något gick fel när bladet skapades. Försök igen.');
+    } finally { busy = false; btn.classList.remove('busy'); }
+  }
+  // Loggen: en rad per nedladdat blad. Kod.gs sparar högst 60 tecken i Produkt och 20 i Format.
+  const klipp = (t, max) => (t.length <= max ? t : t.slice(0, max - 1) + '…');
+  function logBlad(A, hur) {
+    if (!SERVER) return;
+    const namn = blad.varor.map(v => String(v.st.produkt || '').trim()).filter(Boolean);
+    const priser = A.varor.map(a => (a.d.prefix ? a.d.prefix + ' ' : '') + (a.d.bigText || '') + (a.d.suffix || ''));
+    const rad = {
+      kampanj: '',
+      skylttyp: ryms(`Reklamblad: ${E.TYPES[blad.typ].namn}${A.d.rubrikEgen ? ` (rubrik: ${A.d.rubrikText})` : ''}`),
+      produkt: klipp(`${namn.length} varor: ${namn.join(', ')}`, 60),
+      erbjudande: ryms(priser.join(' · ').replace(/ /g, ' ')),
+      jmf: '', ord: '', lagsta: '', galler: A.d.gallerText || '',
+      format: klipp('Blad ' + E.BLAD_FORMAT[blad.format].namn, 20), hur, ean: ''
+    };
+    try { server.logga(rad).catch(() => { }); } catch (e) { }
+  }
+
   /* ---------- händelser ---------- */
   $('#f').addEventListener('input', ev => { if (ev.target.id === 'psok' || ev.target.id === 'bsok') return; if (ev.target.id) touchedFields[ev.target.id] = 1; if (ev.target.name) touchedFields[ev.target.name] = 1; schedule(); });
   $('#f').addEventListener('change', ev => { if (ev.target.id === 'psok' || ev.target.id === 'bsok') return; if (ev.target.id) touchedFields[ev.target.id] = 1; schedule(); });
@@ -2762,6 +3794,7 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
   $('#dl').addEventListener('click', onDownload);
   $('#mdl').addEventListener('click', onDownload);
   $('#reset').addEventListener('click', () => {
+    if (lage === 'blad') { tomBlad(); return; }
     const fmt = readForm().format;
     writeForm(Object.assign(E.defaults(), { typ: readForm().typ, format: fmt, enhet: 'g', erbjudande: 'st' }));
     tomBilder(); activeCamp = null; visaSortSok(false);
@@ -2797,14 +3830,16 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
   }
   $('#demoNotice').hidden = CFG.mode !== 'demo';
   ritaBilder();
+  const startLage = () => { if (ls.get('lage') === 'blad') satLage('blad'); };
   if (SERVER) {
     server.config().then(
-      c => { config = Object.assign(config, c || {}); start(); },
-      () => { toast('Kunde inte läsa kampanjerna just nu – du kan ändå göra skyltar.'); start(); });
+      c => { config = Object.assign(config, c || {}); start(); startLage(); },
+      () => { toast('Kunde inte läsa kampanjerna just nu – du kan ändå göra skyltar.'); start(); startLage(); });
     server.produkter().then(r => setProdukter(r && r.rader), () => { if (ENV.api) toast('Produktregistret kunde inte läsas just nu – skriv varan själv eller ladda om sidan.'); });
   } else {
     setProdukter(CFG.produkter);
     start();
+    startLage();
   }
 })();
 </script>

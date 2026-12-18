@@ -86,6 +86,7 @@ button, input, select { font: inherit; color: inherit; }
 .lagebtn small { font-family: var(--font-body); font-weight: 500; font-size: .76rem; color: var(--muted); }
 .lagebtn[aria-pressed="true"] { background: var(--surface); box-shadow: 0 1px 4px var(--paper-shadow); outline: 2px solid var(--accent); outline-offset: -2px; }
 .lagebtn[aria-pressed="true"] small { color: var(--ink); }
+.lagebtn[disabled] { cursor: progress; opacity: .6; }
 
 /* varorna på reklambladet */
 .varlista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
@@ -97,7 +98,7 @@ button, input, select { font: inherit; color: inherit; }
 .vthumb { width: 44px; height: 44px; border-radius: 8px; object-fit: contain; background: var(--surface); border: 1px solid var(--line); display: block; }
 .vtext { display: grid; gap: 1px; min-width: 0; }
 .vtext b { font-size: .9rem; font-weight: 700; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.vtext span { font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vtext span { font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .vtext .vok { color: var(--ok); font-weight: 700; }
 .vtext .vfel { color: var(--err-ink); font-weight: 700; }
 .vknappar { display: flex; align-items: center; gap: 2px; padding-right: 6px; flex: none; }
@@ -106,6 +107,8 @@ button, input, select { font: inherit; color: inherit; }
 .vknappar button[disabled] { opacity: .35; cursor: default; }
 .vknappar .vbort:hover { border-color: var(--err-ink); color: var(--err-ink); }
 @media (pointer: coarse) { .vknappar button { width: 36px; height: 36px; } }
+/* smal mobil: knapparna på en egen rad, så att namnet och statusen (”3 saker kvar”) får hela bredden */
+@media (max-width: 480px) { .vrad { flex-wrap: wrap; } .vval { flex-basis: 100%; } .vknappar { width: 100%; justify-content: flex-end; padding: 0 8px 8px; } }
 .varor-under { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
 
 /* kampanjer från HQ */
@@ -310,8 +313,8 @@ button.filebtn { font: inherit; font-weight: 600; font-size: .88rem; color: var(
   <main class="layout">
     <div class="form-col">
       <div class="lage" role="group" aria-label="Vad vill du göra?">
-        <button type="button" class="lagebtn" data-lage="skylt" aria-pressed="true">Skylt<small>en vara</small></button>
-        <button type="button" class="lagebtn" data-lage="blad" aria-pressed="false">Reklamblad<small>2–9 varor på samma blad</small></button>
+        <button type="button" class="lagebtn" data-lage="skylt" aria-pressed="true" disabled>Skylt<small>en vara</small></button>
+        <button type="button" class="lagebtn" data-lage="blad" aria-pressed="false" disabled>Reklamblad<small>2–9 varor på samma blad</small></button>
       </div>
       <section class="campaigns" id="campBox" hidden>
         <h2 id="campTitle">Kedjans kampanjer</h2>
@@ -340,11 +343,13 @@ button.filebtn { font: inherit; font-weight: 600; font-size: .88rem; color: var(
                 <label for="bladGaller">Gäller <span class="hint">(valfritt)</span></label>
                 <input id="bladGaller" type="text" maxlength="40" placeholder="t.ex. t.o.m. söndag 22/12 eller v. 52">
                 <p class="field-msg" data-for="bladGaller"></p>
+                <p class="field-warn" data-for="bladGaller"></p>
               </div>
               <div class="field">
                 <label for="bladFot">Text längst ned <span class="hint">(valfritt)</span></label>
                 <input id="bladFot" type="text" maxlength="50" placeholder="t.ex. 24SJU Tillberga · öppet dygnet runt">
                 <p class="field-msg" data-for="bladFot"></p>
+                <p class="field-warn" data-for="bladFot"></p>
               </div>
             </div>
           </section>
@@ -1004,7 +1009,12 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     let s = '';
     for (const c of cmds) {
       s += c[0];
-      for (let i = 1; i < c.length; i++) s += (i > 1 && c[i] >= 0 ? ' ' : (i === 1 ? '' : '')) + r2(c[i]);
+      for (let i = 1; i < c.length; i++) {
+        // mellanslag före talet utom när det börjar med minus. Avgörs på den avrundade texten: ett litet negativt tal
+        // (t.ex. −0,004) skrivs ”0” utan minustecken, och utan mellanslag skulle det gå ihop med talet före (v1.8.1)
+        const t = r2(c[i]);
+        s += (i > 1 && t[0] !== '-' ? ' ' : '') + t;
+      }
     }
     return s;
   }
@@ -1430,10 +1440,10 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
   // Villkorat pris: villkoret i en mörk etikett med vit fet text direkt under priset – samma utseende i alla skylttyper
   // och läsbart mot stjärnan, bakgrunden och bilden. Bredden följer priset (lite bredare på A5/A6, där foten också
   // förstoras) men håller sig minst 10 mm från skyltens högerkant.
-  function villkorEtikett(rader, cx, maxW, b, hogerKant) {
+  function villkorEtikett(rader, cx, maxW, b, hogerKant, minSize) {
     const bredd = Math.min(maxW * Math.min(b, 1.12), 2 * ((hogerKant || 200) - cx));
     const w1 = Math.max(...rader.map(r => measure(r, 'm', 1)));
-    const size = Math.min(9 * b, bredd / (w1 + 1.2));
+    const size = Math.max(minSize || 0, Math.min(9 * b, bredd / (w1 + 1.2)));
     // höjd: första radens överstaplar (0,72 × storleken) till sista radens baslinje – den raden (”för minst 200 kr”) saknar nedstaplar
     const padX = size * 0.6, padY = size * 0.42, lh = size * 1.16;
     return { rader, size, padX, padY, lh, w: w1 * size + 2 * padX, h: 2 * padY + size * 0.74 + (rader.length - 1) * lh };
@@ -1456,7 +1466,7 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     if (pre && preW > maxW) s = s * maxW / preW;
     const capH = s * 0.69, preCap = pre ? s * 0.66 * 0.74 : 0, gap = pre ? s * 0.12 : 0;
     // villkoret under priset (och under ”+ pant”); hela blocket centreras i stjärnan
-    const V = d.villkorRader ? villkorEtikett(d.villkorRader, bc[0], maxW, b || 1, g && g.hogerKant) : null;
+    const V = d.villkorRader ? villkorEtikett(d.villkorRader, bc[0], maxW, b || 1, g && g.hogerKant, g && g.villkorMin) : null;
     const vTop = V ? (d.pant ? Math.max(g && g.pantMin ? g.pantMin : 5.2, s * 0.115) * 1.75 + 2 : Math.max(3, s * 0.075)) : 0;
     const vH = V ? vTop + V.h : 0;
     const blockH = capH + gap + preCap + vH;
@@ -1494,6 +1504,8 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
       let y = top + V.padY + V.size * 0.72;
       for (const r of V.rader) { items.push({ t: 'path', cmds: textCmds(r, 'm', V.size, cx, y, { align: 'center' }), fill: PAL.white }); y += V.lh; }
     }
+    // storlekarna (i samma mått som ritningen): priset, ”+ pant” och villkoret
+    return { s, ps: d.pant ? Math.max(g && g.pantMin ? g.pantMin : 5.2, s * 0.115) : 0, vs: V ? V.size : 0 };
   }
 
   // pos (liggande skylt): { cx, cy, top } ersätter den stående skyltens plats och stil
@@ -2041,6 +2053,8 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     SKARM: { namn: 'Skärm 9:16', beskr: 'bild 1080 × 1920 px för butikens skärmar', w: 210, h: 1120 / 3, px: [1080, 1920] }
   };
   const RUBRIK_YTA_BLAD = { cx: 92, cy: 25, b: 136, h: 30, max1: 24, max2: 15 };
+  // ett pris i bladets fria text (”3 för 30 kr”, ”19:90”, ”2 för 1”) – det hör hemma i en varas ruta med jämförpris
+  const PRIS_I_TEXT = /\d+([.,:]\d{2})?\s*(kr\b|:-)|\d:\d{2}\b|\b\d+\s*för\s*\d+/i;
   const RUBRIK_MIN_BLAD = 8;
 
   function bladDefaults() {
@@ -2081,9 +2095,17 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     d.gallerText = g ? (/^gäller/i.test(g) ? g : 'Gäller ' + g) : '';
     const fot = String(blad.fot || '').trim().replace(/\s+/g, ' ');
     if (fot.length > 50) errors.push({ field: 'bladFot', msg: 'Max 50 tecken.' });
-    const fotHit = wordHit(fot, (opts && opts.sparrOrd) || DEFAULT_SPARR);
-    if (fotHit) errors.push({ field: 'bladFot', msg: `”${fotHit}” får inte stå på bladet (tobak och nikotin marknadsförs inte i appen).` });
     d.fotText = fot;
+    const sparr = (opts && opts.sparrOrd) || DEFAULT_SPARR, varning = (opts && opts.varningsOrd) || DEFAULT_VARNING;
+    for (const [falt, text] of [['bladGaller', g], ['bladFot', fot]]) {
+      if (!text) continue;
+      const hit = wordHit(text, sparr);
+      if (hit) { errors.push({ field: falt, msg: `”${hit}” får inte stå på bladet (tobak och nikotin marknadsförs inte i appen).` }); continue; }
+      const vh = wordHit(text, varning);
+      if (vh) warnings.push({ field: falt, msg: `”${vh}”: alkohol (även folköl) ska marknadsföras med särskild måttfullhet och läkemedel har egna regler. Stäm av med HQ innan bladet används.` });
+      if (!T.sankning && SANKT_RUBRIK.test(text)) warnings.push({ field: falt, msg: `”${text}” låter som ett sänkt pris, men ${T.namn} visar inte ordinarie pris och lägsta pris de senaste 30 dagarna. Välj BÄTTRE PRIS! eller SUPER KLIPP! så kommer prisuppgifterna med.`, soft: true });
+      if (PRIS_I_TEXT.test(text)) warnings.push({ field: falt, msg: 'Priser hör hemma i varornas rutor, där jämförpriset räknas fram – inte i Gäller eller texten längst ned.', soft: true });
+    }
     if (T.id === 'superklipp') warnings.push({ field: 'typ', msg: 'SUPER KLIPP! ska bara användas vid speciella tillfällen – helst bara ett sådant blad eller en sådan skylt i butiken.', soft: true });
 
     // varornas meddelanden: samma regler som på skylten, med orden för ett blad
@@ -2214,20 +2236,21 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     const left = T.footer === 'two' ? d.ordText : null, right = d.jmfText;
     const sida = fs => (left ? measure(left, 'm', fs) + fs * 0.83 * 1.8 : 0) + (right ? measure(right, 'm', fs) + fs * 0.83 * 2.4 : 0);
     const stapel = fs => Math.max(left ? measure(left, 'm', fs) + fs * 0.83 * 2.4 : 0, right ? measure(right, 'm', fs) + fs * 0.83 * 2.4 : 0);
-    // bredvid varandra så länge texten blir minst fsMin (läsbar i utskrift), annars staplat
-    let fs = fsT, stapla = false;
+    // bredvid varandra så länge texten blir minst fsMin (läsbar i utskrift), annars staplat – aldrig mindre än fsMin
+    // (bladRuta gör spalten bred nog för det staplade)
+    let fs = Math.max(fsMin, fsT), stapla = false;
     if (left && right) {
-      const fSida = Math.min(fsT, fsT * maxW / sida(fsT));
+      const fSida = Math.min(fs, fs * maxW / sida(fs));
       if (fSida >= fsMin) fs = fSida;
-      else { stapla = true; fs = Math.min(fsT, fsT * maxW / stapel(fsT)); }
-    } else if (left || right) fs = Math.min(fsT, fsT * maxW / sida(fsT));
+      else { stapla = true; fs = Math.max(fsMin, Math.min(fs, fs * maxW / stapel(fs))); }
+    } else if (left || right) fs = Math.max(fsMin, Math.min(fs, fs * maxW / sida(fs)));
     const h = fs * 2.075, pad = fs * 0.83, in1 = fs * 0.104, gap = fs * 0.42;
-    let y = 0;
+    let y = 0, sE = 0, sL = 0;
     const P = (cmds, fill) => out.push({ t: 'path', cmds, fill });
     if (d.extraText) {
-      const s = Math.min(fs * 0.87, fitSize(d.extraText, 'm', maxW, fs * 0.87));
-      P(textCmds(d.extraText, 'm', s, cx, y + s * 0.72, { align: 'center' }), PAL.black);
-      y += s * 0.72 + gap * 1.4;
+      sE = Math.max(fsMin, Math.min(fs * 0.87, fitSize(d.extraText, 'm', maxW, fs * 0.87)));
+      P(textCmds(d.extraText, 'm', sE, cx, y + sE * 0.72, { align: 'center' }), PAL.black);
+      y += sE * 0.72 + gap * 1.4;
     }
     const vitt = (txt, yc) => {                          // ordinarie pris: vitt fält med mörk kant (pillrets vänstra del)
       const w = measure(txt, 'm', fs) + pad * 2.4, x = cx - w / 2;
@@ -2254,11 +2277,28 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
       if (right) { morkt(right, y + h / 2); y += h; }
     }
     if (d.lagstaText) {
-      const s = Math.min(fs * 0.9, fitSize(d.lagstaText, 'r', maxW, fs * 0.9));
-      P(textCmds(d.lagstaText, 'r', s, cx, y + gap + s * 0.72, { align: 'center' }), PAL.black);
-      y += gap + s * 0.98;
+      let rader = [d.lagstaText];
+      sL = Math.min(fs * 0.9, fitSize(d.lagstaText, 'r', maxW, fs * 0.9));
+      if (sL < fsMin) {                                   // hellre två rader än för liten text
+        rader = lagstaRader(d.lagstaText);
+        sL = Math.max(fsMin, Math.min(fs * 0.9, ...rader.map(r => fitSize(r, 'r', maxW, fs * 0.9))));
+      }
+      let yb = y + gap + sL * 0.72;
+      rader.forEach((r, i) => { if (i) yb += sL * 1.16; P(textCmds(r, 'r', sL, cx, yb, { align: 'center' }), PAL.black); });
+      y = yb + sL * 0.26;
     }
-    return { items: out, h: y, fs };
+    return { items: out, h: y, fs, lagsta: sL, extra: sE };
+  }
+  // ”Lägsta pris senaste 30 dagar: 19,90 kr/st” delat efter kolonet
+  function lagstaRader(t) { const i = t.indexOf(': '); return i > 0 ? [t.slice(0, i + 1), t.slice(i + 2)] : [t]; }
+  // Den minsta bredd uppgifterna behöver med text i storleken fsMin (staplat, lägsta pris på två rader)
+  function bladFotMinBredd(a, fsMin) {
+    const T = a.T, d = a.d, pad = fsMin * 0.83 * 2.4, l = [0];
+    if (T.footer === 'two' && d.ordText) l.push(measure(d.ordText, 'm', fsMin) + pad);
+    if (d.jmfText) l.push(measure(d.jmfText, 'm', fsMin) + pad);
+    if (d.extraText) l.push(measure(d.extraText, 'm', fsMin));
+    if (d.lagstaText) l.push(...lagstaRader(d.lagstaText).map(r => measure(r, 'r', fsMin)));
+    return Math.max(...l) + 0.6;
   }
   const flytta = (list, dx, dy) => ({ t: 'group', tf: [1, 0, 0, 1, dx, dy], items: list });
 
@@ -2281,18 +2321,24 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     // bildgruppens ungefärliga proportioner (bredd/höjd; flera sorter står bredvid varandra): en hög burk får en smal
     // bildspalt och mer plats åt namn och pris, en bred chokladkaka en bredare
     const bildAr = hasImg ? bilder[0].iw / bilder[0].ih * (1 + 0.55 * (bilder.length - 1)) : 1;
+    // uppgifterna om priset ska aldrig bli mindre än fsMin: spalten får minst den bredd de då kräver (v1.8.1)
+    const fsMin = 2.4 * tz, minBredd = bladFotMinBredd(a, fsMin);
     let t0, t1, bildBox = null, prisRuta = null;
     if (aspekt >= 2.2) {
-      const bw = hasImg ? Math.max(w * 0.18, Math.min(w * 0.34, (h - 2 * pad) * bildAr + pad)) : 0, pw = Math.min(h * 1.15, w * 0.36);
+      let bw = hasImg ? Math.max(w * 0.18, Math.min(w * 0.34, (h - 2 * pad) * bildAr + pad)) : 0, pw = Math.min(h * 1.15, w * 0.36);
+      let brist = minBredd - (w - 2 * pad - bw - pw);
+      if (brist > 0 && bw) { const m = Math.min(brist, bw - w * 0.12); bw -= m; brist -= m; }
+      if (brist > 0) pw -= Math.min(brist, pw - h * 0.7);
       t0 = x + pad + bw; t1 = x + w - pad - pw;
       if (hasImg) bildBox = [x + pad, y + pad, bw - pad, h - 2 * pad];
       prisRuta = [t1, y + pad * 0.6, pw, h - pad * 1.2];
     } else if (aspekt >= 1.15 && !hasImg) {
       // bred ruta utan bild: namn och uppgifter till vänster, stjärnan i hela höjden till höger
-      t0 = x + pad; t1 = x + w * 0.5;
-      prisRuta = [x + w * 0.47, y + pad * 0.6, w * 0.53 - pad * 0.6, h - pad * 1.2];
+      const spalt = Math.min(w * 0.62, Math.max(w * 0.5 - pad, minBredd));
+      t0 = x + pad; t1 = t0 + spalt;
+      prisRuta = [t1 - w * 0.03, y + pad * 0.6, x + w - pad * 0.6 - (t1 - w * 0.03), h - pad * 1.2];
     } else if (aspekt >= 1.3 && hasImg) {
-      const andel = Math.max(0.3, Math.min(0.5, ((h - 2 * pad) * bildAr + 2 * pad) / w));
+      const andel = Math.max(0.2, Math.min(0.5, ((h - 2 * pad) * bildAr + 2 * pad) / w, (w - pad - minBredd) / w));
       t0 = x + w * andel; t1 = x + w - pad;
       bildBox = [x + pad, y + pad, w * andel - pad * 1.6, h - 2 * pad];
     } else { t0 = x + pad; t1 = x + w - pad; }
@@ -2308,7 +2354,7 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
       if (nf) namnBlock(namn, nf, sf, tcx, 0, Math.max(0.6, nf.size * 0.12));
       const nb = itemsBox(namn);
       const fsT = Math.max(2.5, Math.min(4.4, tw * (bredSpalt ? 0.06 : 0.05))) * tz * q;
-      const fot = bladFot(a, tcx, tw, fsT, 2.4 * tz);
+      const fot = bladFot(a, tcx, tw, fsT, fsMin);
       return { nf, namn, nH: nb ? nb.y1 : 0, fot };
     };
     const inre = h - 2 * pad;
@@ -2319,13 +2365,26 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     }
     const { nf, namn, nH, fot } = N;
 
-    // stjärnan med priset, skalad till en yta
-    const enhet = [{ t: 'path', cmds: burstCmds(0, 0, 1), fill: T.burst }];
-    if (d.bigText) priceBlock(enhet, a, [0, 0], 1, true, 1, { maxW: 100, maxSize: 62, hogerKant: 1e4, pantMin: 8.5 });
-    const eb = itemsBox(enhet);
-    let k = 0;
+    // stjärnan med priset, ritad i skyltens mått och skalad till sin yta. ”+ pant” och villkoret får aldrig bli mindre
+    // än fsMin efter skalningen – annars ritas enheten om med större sådana texter (skalan blir då lite mindre, några varv)
+    // I en låg och bred yta (trång ruta med många uppgifter) blir stjärnan flackare, så att priset kan bli större.
+    let enhet, eb, pm = null, k = 0, pantMin = 8.5, villkorMin = 0, sy = 1;
+    const bygg = () => {
+      enhet = [{ t: 'path', cmds: sy < 1 ? mapCmds(burstCmds(0, 0, 1), (px, py) => [px, py * sy]) : burstCmds(0, 0, 1), fill: T.burst }];
+      pm = d.bigText ? priceBlock(enhet, a, [0, 0], 1, true, 1, { maxW: 100, maxSize: 62, hogerKant: 1e4, pantMin, villkorMin }) : null;
+      eb = itemsBox(enhet);
+    };
     const placera = (rx, ry, rw, rh) => {
-      k = Math.max(0.01, Math.min(rw / (eb.x1 - eb.x0), rh / (eb.y1 - eb.y0)));
+      sy = Math.max(0.62, Math.min(1, rh / rw * 1.35));
+      bygg();
+      const skala = () => Math.max(0.01, Math.min(rw / (eb.x1 - eb.x0), rh / (eb.y1 - eb.y0)));
+      k = skala();
+      for (let i = 0; i < 4 && pm; i++) {
+        const nyP = pm.ps && pm.ps * k < fsMin ? fsMin / k * 1.04 : pantMin;
+        const nyV = pm.vs && pm.vs * k < fsMin ? fsMin / k * 1.04 : villkorMin;
+        if (nyP === pantMin && nyV === villkorMin) break;
+        pantMin = nyP; villkorMin = nyV; bygg(); k = skala();
+      }
       items.push({ t: 'group', tf: [k, 0, 0, k, rx + rw / 2 - k * (eb.x0 + eb.x1) / 2, ry + rh / 2 - k * (eb.y0 + eb.y1) / 2], items: enhet });
     };
 
@@ -2345,7 +2404,9 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
       else if (hasImg) { items.push(...bildGrupp(bilder, [x + pad, mTop, w * 0.5, mH])); placera(x + w * 0.4, mTop, w * 0.6 - pad, mH); }
       else placera(t0, mTop, tw, mH);
     }
-    return { pris: k * 62, namn: nf ? nf.size : 0, fot: fot.fs };
+    // textstorlekarna i mm (för testerna och appens varning om små texter i de digitala formaten)
+    return { pris: pm ? pm.s * k : 0, namn: nf ? nf.size : 0, fot: fot.fs, lagsta: fot.lagsta, extra: fot.extra,
+      pant: pm && pm.ps ? pm.ps * k : 0, villkor: pm && pm.vs ? pm.vs * k : 0 };
   }
 
   function layoutBlad(A, o) {
@@ -2418,8 +2479,8 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     const F = BLAD_FORMAT[f];
     const bilder = (blad.varor || []).map(v => bildLista(v));
     const L = layoutBlad(A, { format: f, bilder });
-    if (f === 'A3') return [{ w: 297, h: 420, format: 'A3', items: [{ t: 'group', tf: [F.skala, 0, 0, F.skala, 0, 0], clip: [0, 0, 210, 297], items: L.items }] }];
-    return [{ w: L.w, h: L.h, format: f, px: F.px || null, items: L.items }];
+    if (f === 'A3') return [{ w: 297, h: 420, format: 'A3', matt: L.matt, items: [{ t: 'group', tf: [F.skala, 0, 0, F.skala, 0, 0], clip: [0, 0, 210, 297], items: L.items }] }];
+    return [{ w: L.w, h: L.h, format: f, px: F.px || null, matt: L.matt, items: L.items }];
   }
 
   const api = {
@@ -2498,6 +2559,7 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
   let blad = null;          // { typ, rubrik, galler, fot, format, aktiv, varor: [{ st, bilder, vald, touched }] }
   let bladA = null;         // senaste kontrollen av bladet
   let skyltMinne = null;    // skyltens formulär medan reklambladet visas (tillbaka utan att något försvinner)
+  let startad = false;      // lägesknapparna fungerar när start() har fyllt formuläret (efter Google-delens inställningar)
 
   /* ---------- logga i toppen ---------- */
   (function drawBrand() {
@@ -2739,14 +2801,20 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
   }
   const BILDFEL = 'Bilden gick inte att läsa. Prova en JPG- eller PNG-bild.';
   let bildVersion = 0;
-  // Ersätter skyltens bilder med en bild (vald vara eller kampanj).
-  // Reklambladet: varan som bilden ska till (den som visas när bilden begärs)
-  const bildMal = () => (lage === 'blad' && blad ? blad.varor[blad.aktiv] : null);
+  // Bilderna hamnar på det som bad om dem – skylten eller en vara på reklambladet – även om man hunnit byta vara eller
+  // läge under tiden (v1.8.1). SKYLT står för skylten, bladets varor är blad.varor[i]. Varje mål räknar sina egna
+  // bildbeställningar (bildNr), så att en senare beställning till samma mål vinner.
+  const SKYLT = { bildNr: 0 };
+  const bildMal = () => (lage === 'blad' && blad ? blad.varor[blad.aktiv] : SKYLT);
+  const malFinns = mal => mal === SKYLT || (!!blad && blad.varor.includes(mal));
+  // bilderna för ett mål som inte visas just nu (skylten ligger i skyltMinne medan bladet visas)
+  const malLista = mal => (mal === SKYLT ? (skyltMinne ? skyltMinne.bilder : null) : mal.bilder);
+  const sattMalLista = (mal, l) => { if (mal === SKYLT) { if (skyltMinne) skyltMinne.bilder = l; } else mal.bilder = l; };
+  // Ersätter bilderna med en bild (vald vara eller kampanj).
   async function satBild(src, meta, malIn) {
     const nr = ++bildVersion, mal = malIn !== undefined ? malIn : bildMal();
-    if (mal) mal.bildNr = nr;
-    // en annan vara (eller bild) hann väljas under tiden – på bladet räknas det per vara
-    const aktuell = () => (mal ? mal.bildNr === nr && !!blad && blad.varor.includes(mal) : nr === bildVersion);
+    mal.bildNr = nr;
+    const aktuell = () => mal.bildNr === nr && malFinns(mal);
     let ny;
     try {
       const b = await processImage(src, $('#bildVit').checked);
@@ -2756,35 +2824,44 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
       if (!aktuell()) return;
       ny = null;
     }
-    if (mal && mal !== bildMal()) { mal.bilder = ny || []; render(); return; }
+    if (mal !== bildMal()) { sattMalLista(mal, ny || []); render(); return; }
     bilder = ny || [];
     $('.field-msg[data-for="bild"]').textContent = ny ? '' : BILDFEL;
     ritaBilder(); render();
   }
   // Lägger till en bild sist i gruppen (egen bild eller en sort ur registret).
-  async function laggTillBild(src, meta) {
-    if (bilder.length >= E.MAX_BILDER) { toast(`Högst ${E.MAX_BILDER} bilder ${lage === 'blad' ? 'per vara' : 'på en skylt'} – ta bort en först.`); return false; }
-    const nr = bildVersion, mal = bildMal(), malNr = mal ? mal.bildNr : 0;
+  async function laggTillBild(src, meta, malIn) {
+    const mal = malIn !== undefined ? malIn : bildMal(), malNr = mal.bildNr;
+    const fore = mal === bildMal() ? bilder : malLista(mal);
+    if (fore && fore.length >= E.MAX_BILDER) { if (mal === bildMal()) toast(`Högst ${E.MAX_BILDER} bilder ${lage === 'blad' ? 'per vara' : 'på en skylt'} – ta bort en först.`); return false; }
     try {
       const b = await processImage(src, $('#bildVit').checked);
-      if (mal) {
-        if (!blad.varor.includes(mal) || mal.bildNr !== malNr) return false;
-        if (mal !== bildMal()) {
-          if (mal.bilder.length >= E.MAX_BILDER) return false;
-          mal.bilder.push(Object.assign({ bild: b, raw: src }, meta || {})); render(); return true;
-        }
-      } else if (nr !== bildVersion) return false;
+      if (!malFinns(mal) || mal.bildNr !== malNr) return false;   // bilderna har bytts eller tömts under tiden
+      const ny = Object.assign({ bild: b, raw: src }, meta || {});
+      if (mal !== bildMal()) {
+        const l = malLista(mal);
+        if (!l || l.length >= E.MAX_BILDER) return false;
+        l.push(ny); render(); return true;
+      }
       if (bilder.length >= E.MAX_BILDER) return false;
-      bilder.push(Object.assign({ bild: b, raw: src }, meta || {}));
+      bilder.push(ny);
       $('.field-msg[data-for="bild"]').textContent = '';
     } catch (e) {
-      $('.field-msg[data-for="bild"]').textContent = BILDFEL;
+      if (mal === bildMal()) $('.field-msg[data-for="bild"]').textContent = BILDFEL;
       return false;
     }
     ritaBilder(); render();
     return true;
   }
-  function tomBilder() { bilder = []; vantar = []; bildVersion++; const m = bildMal(); if (m) m.bildNr = -bildVersion; ritaBilder(); }
+  function tomBilder() {
+    bilder = []; bildVersion++;
+    const m = bildMal();
+    m.bildNr = -bildVersion;                         // bilder som är på väg till samma mål räknas inte längre
+    vantar = vantar.filter(v => v.mal !== m);
+    if (m !== SKYLT) m.hamta = [];                   // registrets bilder som skulle hämtas efter omladdning
+    ritaBilder();
+  }
+  const minaVantar = () => vantar.filter(v => v.mal === bildMal());   // sorter på väg till det som visas
   function ritaBilder() {
     const tiles = bilder.map((b, i) => {
       const namn = b.namn || (b.kalla === 'kampanj' ? 'Kampanjbild' : 'Egen bild');
@@ -2794,9 +2871,9 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
         `<img class="thumb"${forst ? ' id="bildThumb"' : ''} src="${b.bild.href}" alt=""></button>` +
         `<span class="btag">${forst && bilder.length > 1 ? 'Längst fram' : E.esc(namn)}</span>` +
         `<button type="button" class="bbort" data-i="${i}" aria-label="Ta bort ${E.esc(namn)}" title="Ta bort">×</button></div>`;
-    }).concat(vantar.map(v => `<div class="btile laddar" role="listitem"><span class="thumb">Hämtar …</span><span class="btag">${E.esc(v.namn)}</span></div>`));
+    }).concat(minaVantar().map(v => `<div class="btile laddar" role="listitem"><span class="thumb">Hämtar …</span><span class="btag">${E.esc(v.namn)}</span></div>`));
     $('#bilder').innerHTML = tiles.join('');
-    const fullt = bilder.length + vantar.length >= E.MAX_BILDER;
+    const fullt = bilder.length + minaVantar().length >= E.MAX_BILDER;
     $('#bildFilTxt').textContent = bilder.length ? '+ Egen bild' : 'Välj bild';
     $('#bildFilBtn').hidden = fullt;
     $('#sortBtn').hidden = fullt || !bilder.length || !produkter.length;
@@ -3008,12 +3085,18 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     const href = (CFG.produktBilder || {})[p.ean];
     return new Promise(ok => setTimeout(() => ok(href || null), 120));
   }
+  // den valda varans uppgifter för ett mål som inte visas (skylten: skyltMinne, en vara på bladet: v.vald)
+  function valdFor(mal, p) {
+    if (mal === SKYLT) return skyltMinne && skyltMinne.valdProdukt && skyltMinne.valdProdukt.ean === p.ean ? skyltMinne : null;
+    return blad && blad.varor.includes(mal) && mal.vald && mal.vald.ean === p.ean ? mal.vald : null;
+  }
   function hamtaProduktBild(p) {
     const mal = bildMal();
     hamtaBildSrc(p).then(src => {
-      if (mal && mal !== bildMal()) {    // reklambladet: man har bytt vara – bilden hamnar ändå på rätt vara
-        if (!blad.varor.includes(mal) || !mal.vald || mal.vald.ean !== p.ean) return;
-        mal.vald.bildLage = src ? 'ok' : 'saknas';
+      if (mal !== bildMal()) {           // man har bytt vara eller läge – bilden hamnar ändå rätt
+        const vald = valdFor(mal, p);
+        if (!vald) return;
+        vald.bildLage = src ? 'ok' : 'saknas';
         if (src) satBild(src, { namn: p.namn, ean: p.ean, kalla: 'register' }, mal); else render();
         return;
       }
@@ -3022,7 +3105,7 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
       else bildLage = 'saknas';
       visaVald();
     }, () => {
-      if (mal && mal !== bildMal()) { if (mal.vald && mal.vald.ean === p.ean) mal.vald.bildLage = 'fel'; return; }
+      if (mal !== bildMal()) { const vald = valdFor(mal, p); if (vald) vald.bildLage = 'fel'; return; }
       if (valdProdukt === p) { bildLage = 'fel'; visaVald(); }
     });
   }
@@ -3048,40 +3131,58 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
   function visaSortTraffar() {
     const q = $('#bsok').value;
     if (!q.trim()) { bsokL.rensa(); return; }
-    const redan = new Set(bilder.map(b => b.ean).concat(vantar.map(v => v.ean)).filter(Boolean));
+    const redan = new Set(bilder.map(b => b.ean).concat(minaVantar().map(v => v.ean)).filter(Boolean));
     bsokL.visa(sok(q).filter(p => !redan.has(p.ean)));
   }
   function valjSort(p) { visaSortSok(false); laggTillSort(p); }
   async function laggTillSort(p) {
-    if (bilder.length + vantar.length >= E.MAX_BILDER) return;
-    const v = { namn: p.namn, ean: p.ean };
+    const mal = bildMal();
+    if (bilder.length + minaVantar().length >= E.MAX_BILDER) return;
+    const v = { namn: p.namn, ean: p.ean, mal };
     vantar.push(v); ritaBilder();
     let src = null;
     try { src = await hamtaBildSrc(p); } catch (e) { src = null; }
-    const kvar = vantar.includes(v);       // formuläret kan ha tömts under tiden
+    const kvar = vantar.includes(v);       // bilderna kan ha tömts under tiden
     vantar = vantar.filter(x => x !== v);
-    if (!kvar) return;
+    if (!kvar || !malFinns(mal)) { ritaBilder(); return; }
     if (!src) { ritaBilder(); toast(`${p.namn} har ingen bild i registret – lägg till en egen bild om du vill.`); return; }
-    const mal = bildMal();
-    if (await laggTillBild(src, { namn: p.namn, ean: p.ean, kalla: 'register' }) && mal === bildMal()) utokaSpann(p);
+    // sorten hamnar på samma skylt eller vara även om man har bytt under tiden, och spannet utökas där
+    if (await laggTillBild(src, { namn: p.namn, ean: p.ean, kalla: 'register' }, mal)) utokaSpann(p, mal);
+    else ritaBilder();
   }
   // Sorter i olika storlekar: jämförpriset ska täcka alla, så spannet utökas (t.ex. 225–275 g).
   const talText = v => String(Math.round(v * 1000) / 1000).replace('.', ',');
-  function utokaSpann(p) {
-    const U = E.UNITS, enh = ($('input[name=enhet]:checked') || {}).value;
-    if ($('input[name=erbjudande]:checked') && $('input[name=erbjudande]:checked').value === 'kg') return;
-    if (!p.mangd || !U[p.enhet] || !U[enh]) return;
-    if (U[p.enhet].bas !== U[enh].bas) { toast(`${p.namn} säljs i ${p.enhet} – kontrollera mängden och jämförpriset.`); return; }
-    const q = E.parseNum($('#mangd').value), pq = E.parseNum(p.mangd);
-    if (!q || isNaN(q) || !pq || isNaN(pq)) return;
-    const qMax = $('#flerStorlekar').checked ? E.parseNum($('#mangdMax').value) : q;
-    const f = U[enh].f, x = pq * U[p.enhet].f / f;              // sortens mängd i formulärets enhet
+  // st: { mangd, mangdMax, flerStorlekar, enhet, erbjudande } → nytt spann, { annanEnhet: true } eller null (ingen ändring)
+  function nyttSpann(st, p) {
+    const U = E.UNITS, enh = st.enhet;
+    if (st.erbjudande === 'kg') return null;
+    if (!p.mangd || !U[p.enhet] || !U[enh]) return null;
+    if (U[p.enhet].bas !== U[enh].bas) return { annanEnhet: true };
+    const q = E.parseNum(st.mangd), pq = E.parseNum(p.mangd);
+    if (!q || isNaN(q) || !pq || isNaN(pq)) return null;
+    const qMax = st.flerStorlekar ? E.parseNum(st.mangdMax) : q;
+    const f = U[enh].f, x = pq * U[p.enhet].f / f;              // sortens mängd i varans enhet
     let lo = Math.min(q, qMax && !isNaN(qMax) ? qMax : q), hi = Math.max(q, qMax && !isNaN(qMax) ? qMax : q);
-    if (x >= lo - 1e-9 && x <= hi + 1e-9) return;
+    if (x >= lo - 1e-9 && x <= hi + 1e-9) return null;
     lo = Math.min(lo, x); hi = Math.max(hi, x);
-    $('#mangd').value = talText(lo); $('#mangdMax').value = talText(hi); $('#flerStorlekar').checked = true;
-    touchedFields.mangd = 1;
-    toast(`Sorterna har olika storlek – jämförpriset visas nu som spann, ${talText(lo)}–${talText(hi)} ${enh}.`);
+    return { mangd: talText(lo), mangdMax: talText(hi), flerStorlekar: true };
+  }
+  // mal: skylten eller varan som sorten lades till på (formuläret om den visas, annars dess sparade uppgifter)
+  function utokaSpann(p, mal) {
+    const synlig = !mal || mal === bildMal();
+    const st = synlig ? { mangd: $('#mangd').value, mangdMax: $('#mangdMax').value, flerStorlekar: $('#flerStorlekar').checked,
+      enhet: ($('input[name=enhet]:checked') || {}).value, erbjudande: ($('input[name=erbjudande]:checked') || {}).value }
+      : (mal === SKYLT ? skyltMinne && skyltMinne.st : mal.st);
+    if (!st) return;
+    const ny = nyttSpann(st, p);
+    if (!ny) return;
+    const vem = synlig ? '' : (mal === SKYLT ? 'Skylten: ' : varaNamn(blad.varor.indexOf(mal)) + ': ');
+    if (ny.annanEnhet) { toast(`${vem}${p.namn} säljs i ${p.enhet} – kontrollera mängden och jämförpriset.`); return; }
+    if (synlig) {
+      $('#mangd').value = ny.mangd; $('#mangdMax').value = ny.mangdMax; $('#flerStorlekar').checked = true;
+      touchedFields.mangd = 1;
+    } else Object.assign(st, ny);
+    toast(`${vem}Sorterna har olika storlek – jämförpriset visas nu som spann, ${ny.mangd}–${ny.mangdMax} ${st.enhet}.`);
     render();
   }
   $('#sortBtn').addEventListener('click', () => {
@@ -3178,7 +3279,11 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     tomBilder();
     if (k.bildHref) satBild(k.bildHref, { kalla: 'kampanj' });
     else if (k.bildId && SERVER) {
-      server.kampanjBild(k.id).then(r => { if (r && r.b64 && activeCamp === k) satBild(`data:${r.mime};base64,${r.b64}`, { kalla: 'kampanj' }); }, () => { });
+      const mal = bildMal();
+      server.kampanjBild(k.id).then(r => {
+        const aktiv = lage === 'skylt' ? activeCamp : skyltMinne && skyltMinne.activeCamp;   // skylten kan ligga i minnet
+        if (r && r.b64 && aktiv === k) satBild(`data:${r.mime};base64,${r.b64}`, { kalla: 'kampanj' }, mal);
+      }, () => { });
     }
     showAll = false;
     if (CFG.mode !== 'demo') $('#campHint').textContent = k.info ? 'Info från kedjan: ' + k.info : 'Fyll i ditt eget pris nedan.';
@@ -3197,11 +3302,15 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
   }
   function toast(msg, ms, knapp) {
     const t = $('#toast'); t.textContent = msg; t.hidden = false;
+    t.onmouseenter = t.onfocusin = t.onmouseleave = t.onfocusout = null;
     if (knapp) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'toastbtn'; b.textContent = knapp.text;
       b.addEventListener('click', () => { t.hidden = true; knapp.fn(); });
       t.append(' ', b);
+      // med en knapp (Ångra) står meddelandet kvar medan man pekar på det eller har fokus i det
+      t.onmouseenter = t.onfocusin = () => clearTimeout(toast.t);
+      t.onmouseleave = t.onfocusout = () => { clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 4000); };
     }
     clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, ms || 5200);
   }
@@ -3316,7 +3425,7 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     const v = blad.varor[i];
     blad.aktiv = i;
     writeVara(v.st);
-    bilder = v.bilder.slice(); vantar = [];
+    bilder = v.bilder.slice();
     valdProdukt = v.vald ? (produkter.find(p => p.ean === v.vald.ean) || null) : null;
     valdHelt = !!(v.vald && v.vald.helt);
     autoUndertext = v.vald ? v.vald.auto || '' : '';
@@ -3363,13 +3472,15 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     $('#cap').textContent = F.px ? F.beskr.charAt(0).toUpperCase() + F.beskr.slice(1)
       : `PDF:en innehåller: reklamblad ${F.namn} med ${n === 1 ? '1 vara' : n + ' varor'}`;
     $('#utskriftTips').hidden = !!F.px;
-    renderChecksBlad(A);
+    // minsta texten (jämförpris, lägsta pris, max per kund, + pant, villkor) i mm på den här bilden
+    const smatt = (pg.matt || []).flatMap(m => [m.fot, m.lagsta, m.extra, m.pant, m.villkor]).filter(v => v > 0);
+    renderChecksBlad(A, smatt.length ? Math.min(...smatt) : 99);
     ritaVarlista(A);
     visaRekpris();
     dlText();
     sparaBlad();
   }
-  function renderChecksBlad(A) {
+  function renderChecksBlad(A, minText) {
     $$('.field-msg').forEach(p => { p.textContent = ''; });
     $$('.field-warn').forEach(p => { p.textContent = ''; });
     $$('.invalid').forEach(el => el.classList.remove('invalid'));
@@ -3396,7 +3507,7 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     }
     if (pantVarning()) items.push(`<li class="warn"><i>!</i><span><button type="button" data-goto="pant">Kontrollera pant: ${E.esc(valdProdukt.namn)} är en dryck. Burk och plastflaska har pant – kryssa då i ”+ pant”.</button></span></li>`);
     const F = E.BLAD_FORMAT[blad.format];
-    if (F.px && blad.varor.length > 6) items.push('<li class="warn"><i>!</i><span>I mobilen blir texten liten med fler än 6 varor på bilden. Dela gärna upp varorna på två bilder.</span></li>');
+    if (F.px && minText < 3.2) items.push('<li class="warn"><i>!</i><span>I mobilen blir de minsta texterna (jämförpris och lägsta pris) små på den här bilden. Färre varor per bild gör dem större.</span></li>');
     for (const c of A.checks) items.push(`<li class="ok"><i>✓</i><span>${E.esc(c.msg)}</span></li>`);
     $('#checks').innerHTML = items.join('');
     const n = A.errors.length;
@@ -3426,10 +3537,11 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     $('#varaNr').textContent = `vara ${blad.aktiv + 1} av ${n}`;
     $('#varorHint').textContent = n >= E.BLAD_MAX ? `Bladet är fullt (${E.BLAD_MAX} varor). Tryck på en vara för att ändra den.` : 'Tryck på en vara för att ändra den. Den första varan får störst plats.';
   }
-  function bytVara(i) {
+  function bytVara(i, fokus) {
     if (!blad || i < 0 || i >= blad.varor.length) return;
     if (i !== blad.aktiv) { sparaAktiv(); visaVara(i); }
     render();
+    if (fokus) { const b = $(`.vval[data-i="${i}"]`); if (b) b.focus(); }   // listan ritas om – fokus stannar på varan
     const steg = $('#s2').closest('.step');
     if (steg.getBoundingClientRect().top > window.innerHeight * 0.7) steg.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -3458,7 +3570,7 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     const mal = knapp && !knapp.disabled ? knapp : $(`.vval[data-i="${j}"]`);
     if (mal) mal.focus();
   }
-  function taBortVara(i) {
+  function taBortVara(i, fokus) {
     sparaAktiv();
     const [bort] = blad.varor.splice(i, 1);
     const namn = String(bort.st.produkt || '').trim() || `Vara ${i + 1}`;
@@ -3466,13 +3578,16 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     if (i === blad.aktiv) visaVara(Math.min(i, blad.varor.length - 1));
     else if (i < blad.aktiv) blad.aktiv--;
     render();
+    if (fokus) { const b = $(`.vval[data-i="${Math.min(i, blad.varor.length - 1)}"]`); if (b) b.focus(); }   // varan som tog dess plats
     if (arTom(bort)) return;
-    toast(`${namn} togs bort från bladet.`, 7000, { text: 'Ångra', fn: () => {
+    toast(`${namn} togs bort från bladet.`, 10000, { text: 'Ångra', fn: () => {
+      if (lage !== 'blad') return;                   // (toasten stängs vid lägesbyte – ett extra skydd)
       sparaAktiv();
       if (blad.varor.length === 1 && arTom(blad.varor[0])) blad.varor = [];
       if (blad.varor.length >= E.BLAD_MAX) return;
       blad.varor.splice(Math.min(i, blad.varor.length), 0, bort);
       visaVara(blad.varor.indexOf(bort)); render();
+      const tillbaka = $(`.vval[data-i="${blad.aktiv}"]`); if (tillbaka) tillbaka.focus();
     } });
   }
   // Kedjans kampanj på bladet: fyller den visade varan om den är tom, annars en ny vara. Bladets typ gäller.
@@ -3515,7 +3630,8 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
       typ: blad.typ, rubrik: blad.rubrik, galler: blad.galler, fot: blad.fot, format: blad.format, aktiv: blad.aktiv,
       varor: blad.varor.map(v => ({
         st: v.st, vald: v.vald,
-        bilder: v.bilder.filter(b => b.kalla === 'register' && b.ean).map(b => ({ ean: b.ean, namn: b.namn || '' })),
+        // registrets bilder, och de som ännu inte hunnit hämtas efter en omladdning (annars försvinner de)
+        bilder: v.bilder.filter(b => b.kalla === 'register' && b.ean).map(b => ({ ean: b.ean, namn: b.namn || '' })).concat(v.hamta || []),
         egna: v.bilder.filter(b => !(b.kalla === 'register' && b.ean)).length
       }))
     });
@@ -3540,23 +3656,29 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
     b.egna = egna;
     return b;
   }
-  // registrets bilder hämtas igen efter omladdning, en vara i taget i rätt ordning
+  // registrets bilder hämtas igen efter omladdning, en vara i taget i rätt ordning. En bild som inte gick att hämta
+  // ligger kvar i v.hamta (och sparas), så att den hämtas nästa gång sidan laddas.
   function hamtaBladBilder() {
+    let fel = 0;
     for (const v of blad.varor) {
-      const lista = v.hamta || [];
-      delete v.hamta;
-      if (!lista.length) continue;
+      if (!v.hamta || !v.hamta.length) continue;
       (async () => {
-        for (const h of lista) {
-          try {
-            const src = await hamtaBildSrc({ ean: h.ean });
-            if (!src || !blad.varor.includes(v)) continue;
-            const b = await processImage(src, $('#bildVit').checked);
-            const ny = { bild: b, raw: src, namn: h.namn, ean: h.ean, kalla: 'register' };
-            if (v === bildMal()) { if (bilder.length < E.MAX_BILDER) { bilder.push(ny); ritaBilder(); } }
-            else if (v.bilder.length < E.MAX_BILDER) v.bilder.push(ny);
-            render();
-          } catch (e) { /* bilden går att lägga till igen */ }
+        for (const h of v.hamta.slice()) {
+          if (!blad.varor.includes(v) || !v.hamta.includes(h)) return;     // varan borttagen eller ny bild vald
+          let src;
+          try { src = await hamtaBildSrc({ ean: h.ean }); }
+          catch (e) { if (!fel++) toast('Några produktbilder kunde inte hämtas just nu. De ligger kvar och hämtas när sidan laddas om.'); continue; }
+          if (!blad.varor.includes(v) || !v.hamta.includes(h)) return;
+          v.hamta = v.hamta.filter(x => x !== h);
+          if (src) {
+            try {
+              const b = await processImage(src, $('#bildVit').checked);
+              const ny = { bild: b, raw: src, namn: h.namn, ean: h.ean, kalla: 'register' };
+              if (v === bildMal()) { if (bilder.length < E.MAX_BILDER) { bilder.push(ny); ritaBilder(); } }
+              else if (v.bilder.length < E.MAX_BILDER) v.bilder.push(ny);
+            } catch (e) { /* bilden gick inte att läsa – den kan läggas till igen */ }
+          }
+          render();
         }
       })();
     }
@@ -3564,7 +3686,8 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
 
   // skylt ⇄ reklamblad
   function satLage(ny) {
-    if (ny === lage) return;
+    if (ny === lage || !startad) return;
+    $('#toast').hidden = true;                       // t.ex. ”Ångra” hör till läget man lämnar
     if (ny === 'blad') {
       skyltMinne = { st: readForm(), bilder: bilder.slice(), valdProdukt, valdHelt, autoUndertext, bildLage, activeCamp, touched: Object.assign({}, touchedFields) };
       let nyttBlad = false;
@@ -3577,7 +3700,7 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
       activeCamp = null; $$('.camp').forEach(x => x.setAttribute('aria-pressed', 'false'));
       visaVara(blad.aktiv);
       if (nyttBlad) {
-        hamtaBladBilder();
+        hamtaBladBilder();                           // v.hamta ligger kvar tills bilden har kommit
         if (blad.egna) toast('Egna bilder sparas inte när sidan laddas om – lägg till dem igen.');
       }
     } else {
@@ -3586,13 +3709,13 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
       const m = skyltMinne;
       if (m) {
         writeForm(m.st);
-        bilder = m.bilder; vantar = []; valdProdukt = m.valdProdukt; valdHelt = m.valdHelt; autoUndertext = m.autoUndertext; bildLage = m.bildLage; activeCamp = m.activeCamp;
+        bilder = m.bilder; valdProdukt = m.valdProdukt; valdHelt = m.valdHelt; autoUndertext = m.autoUndertext; bildLage = m.bildLage; activeCamp = m.activeCamp;
         for (const k in touchedFields) delete touchedFields[k];
         Object.assign(touchedFields, m.touched);
       } else {
         const draft = ls.get('utkast'), fmt = ls.get('format');
         writeForm(Object.assign(E.defaults(), draft && draft.typ ? draft : { typ: 'battre', erbjudande: 'st' }, { format: fmt || (draft && draft.format) || ['A4'] }));
-        bilder = []; vantar = []; valdProdukt = null; valdHelt = false; autoUndertext = ''; bildLage = ''; activeCamp = null;
+        bilder = []; valdProdukt = null; valdHelt = false; autoUndertext = ''; bildLage = ''; activeCamp = null;
         for (const k in touchedFields) delete touchedFields[k];
       }
       $$('.camp').forEach((x, i) => x.setAttribute('aria-pressed', String(!!activeCamp && config.kampanjer[i] === activeCamp)));
@@ -3653,9 +3776,9 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
   $$('.lagebtn').forEach(b => b.addEventListener('click', () => satLage(b.dataset.lage)));
   $('#varlista').addEventListener('click', ev => {
     const val = ev.target.closest('.vval'), flytt = ev.target.closest('.vflytt'), bort = ev.target.closest('.vbort');
-    if (val) bytVara(+val.dataset.i);
+    if (val) bytVara(+val.dataset.i, true);
     else if (flytt && !flytt.disabled) flyttaVara(+flytt.dataset.i, +flytt.dataset.d);
-    else if (bort) taBortVara(+bort.dataset.i);
+    else if (bort) taBortVara(+bort.dataset.i, true);
   });
   $('#nyVara').addEventListener('click', () => laggTillVara());
 
@@ -3830,7 +3953,8 @@ var SKYLT_ASSETS = {"logo":{"size":566.93,"paths":[{"c":"#231F20","d":"M 566.86 
   }
   $('#demoNotice').hidden = CFG.mode !== 'demo';
   ritaBilder();
-  const startLage = () => { if (ls.get('lage') === 'blad') satLage('blad'); };
+  const startKlar = () => { startad = true; $$('.lagebtn').forEach(b => { b.disabled = false; }); };
+  const startLage = () => { startKlar(); if (ls.get('lage') === 'blad') satLage('blad'); };
   if (SERVER) {
     server.config().then(
       c => { config = Object.assign(config, c || {}); start(); startLage(); },
